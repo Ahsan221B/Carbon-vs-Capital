@@ -1,0 +1,18 @@
+{
+	"name": "ls_http_public",
+	"properties": {
+		"description": "Any public file server over HTTPS. The base address comes from the control table.",
+		"parameters": {
+			"base_url": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "HttpServer",
+		"typeProperties": {
+			"url": "@{linkedService().base_url}",
+			"enableServerCertificateValidation": true,
+			"authenticationType": "Anonymous"
+		}
+	}
+}

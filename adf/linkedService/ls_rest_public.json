@@ -1,0 +1,18 @@
+{
+	"name": "ls_rest_public",
+	"properties": {
+		"description": "Any public REST API. The base address comes from the control table.",
+		"parameters": {
+			"base_url": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "RestService",
+		"typeProperties": {
+			"url": "@{linkedService().base_url}",
+			"enableServerCertificateValidation": true,
+			"authenticationType": "Anonymous"
+		}
+	}
+}

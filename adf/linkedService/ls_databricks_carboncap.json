@@ -1,0 +1,13 @@
+{
+	"name": "ls_databricks_carboncap",
+	"properties": {
+		"description": "Databricks workspace, reached with the factory managed identity. Jobs run on serverless compute.",
+		"annotations": [],
+		"type": "AzureDatabricks",
+		"typeProperties": {
+			"domain": "https://adb-7405618636507466.6.azuredatabricks.net",
+			"authentication": "MSI",
+			"workspaceResourceId": "/subscriptions/4feab84e-55c7-4148-b66d-0266fdd4c06e/resourceGroups/rg-carbon-capital-dev/providers/Microsoft.Databricks/workspaces/dbw-carboncap-dev"
+		}
+	}
+}
