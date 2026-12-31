@@ -1,0 +1,291 @@
+{
+	"name": "pl_ingest_databricks_job",
+	"properties": {
+		"description": "I run a Databricks job that lands files itself, used for prices because yfinance is a Python library. The job writes a small summary file next to its data, and I read the row count and the new watermark from it.",
+		"activities": [
+			{
+				"name": "start_run",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_start_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"master_run_id": {
+							"value": {
+								"value": "@pipeline().parameters.master_run_id",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"pipeline_name": {
+							"value": {
+								"value": "@pipeline().Pipeline",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"source_id": {
+							"value": {
+								"value": "@pipeline().parameters.source.source_id",
+								"type": "Expression"
+							},
+							"type": "Int32"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "run_job",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "start_run",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.02:00:00",
+					"retry": 1,
+					"retryIntervalInSeconds": 120,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": {
+						"value": "@string(json(pipeline().parameters.source.source_config).job_id)",
+						"type": "Expression"
+					},
+					"jobParameters": {
+						"landing_folder": {
+							"value": "@concat('files/',pipeline().parameters.source.sink_folder,'/ingest_date=',formatDateTime(pipeline().parameters.run_ts,'yyyy-MM-dd'),'/run_id=',pipeline().RunId)",
+							"type": "Expression"
+						},
+						"watermark": {
+							"value": "@coalesce(pipeline().parameters.source.watermark_value,'')",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_databricks_carboncap",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "read_summary",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "run_job",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 2,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "JsonSource",
+						"storeSettings": {
+							"type": "AzureBlobFSReadSettings",
+							"recursive": false
+						},
+						"formatSettings": {
+							"type": "JsonReadSettings"
+						}
+					},
+					"dataset": {
+						"referenceName": "ds_adls_landing_json",
+						"type": "DatasetReference",
+						"parameters": {
+							"folder_path": {
+								"value": "@concat('files/_summaries/',pipeline().parameters.source.sink_folder,'/ingest_date=',formatDateTime(pipeline().parameters.run_ts,'yyyy-MM-dd'),'/run_id=',pipeline().RunId)",
+								"type": "Expression"
+							},
+							"file_name": "summary.json"
+						}
+					}
+				}
+			},
+			{
+				"name": "finish_run_succeeded",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "read_summary",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_finish_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"status": {
+							"value": "succeeded",
+							"type": "String"
+						},
+						"rows_read": {
+							"value": {
+								"value": "@activity('read_summary').output.firstRow.rows",
+								"type": "Expression"
+							},
+							"type": "Int64"
+						},
+						"rows_written": {
+							"value": {
+								"value": "@activity('read_summary').output.firstRow.rows",
+								"type": "Expression"
+							},
+							"type": "Int64"
+						},
+						"new_watermark": {
+							"value": {
+								"value": "@activity('read_summary').output.firstRow.watermark",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "finish_run_failed",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "read_summary",
+						"dependencyConditions": [
+							"Failed",
+							"Skipped"
+						]
+					},
+					{
+						"activity": "start_run",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_finish_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"status": {
+							"value": "failed",
+							"type": "String"
+						},
+						"error_message": {
+							"value": {
+								"value": "@coalesce(activity('run_job')?.error?.message,'An earlier step failed, see the pipeline run in ADF Monitor')",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "mark_pipeline_failed",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "finish_run_failed",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@coalesce(activity('run_job')?.error?.message,'An earlier step failed, see the pipeline run in ADF Monitor')",
+						"type": "Expression"
+					},
+					"errorCode": "INGEST_FAILED"
+				}
+			}
+		],
+		"parameters": {
+			"source": {
+				"type": "object"
+			},
+			"master_run_id": {
+				"type": "string"
+			},
+			"run_ts": {
+				"type": "string"
+			}
+		},
+		"folder": {
+			"name": "ingestion"
+		},
+		"annotations": []
+	}
+}

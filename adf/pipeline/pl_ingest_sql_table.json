@@ -1,0 +1,271 @@
+{
+	"name": "pl_ingest_sql_table",
+	"properties": {
+		"description": "I copy one table from the research database to landing as Parquet. Full load for now, change data capture comes in Phase 3.",
+		"activities": [
+			{
+				"name": "start_run",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_start_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"master_run_id": {
+							"value": {
+								"value": "@pipeline().parameters.master_run_id",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"pipeline_name": {
+							"value": {
+								"value": "@pipeline().Pipeline",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"source_id": {
+							"value": {
+								"value": "@pipeline().parameters.source.source_id",
+								"type": "Expression"
+							},
+							"type": "Int32"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "copy_table",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "start_run",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.01:00:00",
+					"retry": 2,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"queryTimeout": "00:10:00",
+						"partitionOption": "None"
+					},
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"dataIntegrationUnits": 2
+				},
+				"inputs": [
+					{
+						"referenceName": "ds_sql_research_table",
+						"type": "DatasetReference",
+						"parameters": {
+							"schema_name": {
+								"value": "@json(pipeline().parameters.source.source_config).schema_name",
+								"type": "Expression"
+							},
+							"table_name": {
+								"value": "@json(pipeline().parameters.source.source_config).table_name",
+								"type": "Expression"
+							}
+						}
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "ds_adls_landing_parquet",
+						"type": "DatasetReference",
+						"parameters": {
+							"folder_path": {
+								"value": "@concat('files/',pipeline().parameters.source.sink_folder,'/ingest_date=',formatDateTime(pipeline().parameters.run_ts,'yyyy-MM-dd'),'/run_id=',pipeline().RunId)",
+								"type": "Expression"
+							},
+							"file_name": {
+								"value": "@concat(json(pipeline().parameters.source.source_config).table_name,'.parquet')",
+								"type": "Expression"
+							}
+						}
+					}
+				]
+			},
+			{
+				"name": "finish_run_succeeded",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "copy_table",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_finish_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"status": {
+							"value": "succeeded",
+							"type": "String"
+						},
+						"rows_read": {
+							"value": {
+								"value": "@activity('copy_table').output.rowsRead",
+								"type": "Expression"
+							},
+							"type": "Int64"
+						},
+						"rows_written": {
+							"value": {
+								"value": "@activity('copy_table').output.rowsCopied",
+								"type": "Expression"
+							},
+							"type": "Int64"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "finish_run_failed",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "copy_table",
+						"dependencyConditions": [
+							"Failed",
+							"Skipped"
+						]
+					},
+					{
+						"activity": "start_run",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_finish_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"status": {
+							"value": "failed",
+							"type": "String"
+						},
+						"error_message": {
+							"value": {
+								"value": "@coalesce(activity('copy_table')?.error?.message,'An earlier step failed, see the pipeline run in ADF Monitor')",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "mark_pipeline_failed",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "finish_run_failed",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@coalesce(activity('copy_table')?.error?.message,'An earlier step failed, see the pipeline run in ADF Monitor')",
+						"type": "Expression"
+					},
+					"errorCode": "INGEST_FAILED"
+				}
+			}
+		],
+		"parameters": {
+			"source": {
+				"type": "object"
+			},
+			"master_run_id": {
+				"type": "string"
+			},
+			"run_ts": {
+				"type": "string"
+			}
+		},
+		"folder": {
+			"name": "ingestion"
+		},
+		"annotations": []
+	}
+}

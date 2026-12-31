@@ -1,0 +1,566 @@
+{
+	"name": "pl_ingest_rest_api",
+	"properties": {
+		"description": "I call a REST API and land each response as JSON. The list of requests comes from a query stored in the control table, so one pipeline serves SEC financials, GLEIF and OpenFIGI. Requests run one at a time to stay inside the free rate limits.",
+		"activities": [
+			{
+				"name": "start_run",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_start_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"master_run_id": {
+							"value": {
+								"value": "@pipeline().parameters.master_run_id",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"pipeline_name": {
+							"value": {
+								"value": "@pipeline().Pipeline",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"source_id": {
+							"value": {
+								"value": "@pipeline().parameters.source.source_id",
+								"type": "Expression"
+							},
+							"type": "Int32"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "get_user_agent",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "start_run",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 2,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": true,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "GET",
+					"url": {
+						"value": "@concat('https://kv-carboncap-dev-zm.vault.azure.net/secrets/',json(pipeline().parameters.source.source_config).user_agent_secret,'?api-version=7.4')",
+						"type": "Expression"
+					},
+					"authentication": {
+						"type": "MSI",
+						"resource": "https://vault.azure.net"
+					}
+				}
+			},
+			{
+				"name": "set_user_agent",
+				"type": "SetVariable",
+				"dependsOn": [
+					{
+						"activity": "get_user_agent",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"secureOutput": true,
+					"secureInput": true
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "user_agent",
+					"value": {
+						"value": "@activity('get_user_agent').output.value",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "list_requests",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "set_user_agent",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "@json(pipeline().parameters.source.source_config).request_query",
+							"type": "Expression"
+						},
+						"queryTimeout": "00:05:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "ds_sql_research_table",
+						"type": "DatasetReference",
+						"parameters": {
+							"schema_name": "research",
+							"table_name": "company_universe"
+						}
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "for_each_request",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "list_requests",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('list_requests').output.value",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "if_paged_by_year",
+							"type": "IfCondition",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@contains(item().relative_url,'{year}')",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "copy_year_range",
+										"type": "Copy",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.01:00:00",
+											"retry": 2,
+											"retryIntervalInSeconds": 60,
+											"secureOutput": false,
+											"secureInput": true
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "RestSource",
+												"httpRequestTimeout": "00:02:00",
+												"requestInterval": "00.00:00:00.200",
+												"requestMethod": {
+													"value": "@item().method",
+													"type": "Expression"
+												},
+												"requestBody": {
+													"value": "@coalesce(item().body,'')",
+													"type": "Expression"
+												},
+												"additionalHeaders": {
+													"User-Agent": {
+														"value": "@variables('user_agent')",
+														"type": "Expression"
+													},
+													"Content-Type": "application/json"
+												},
+												"paginationRules": {
+													"supportRFC5988": "false",
+													"AbsoluteUrl.{year}": {
+														"value": "@item().year_range",
+														"type": "Expression"
+													}
+												}
+											},
+											"sink": {
+												"type": "JsonSink",
+												"storeSettings": {
+													"type": "AzureBlobFSWriteSettings"
+												},
+												"formatSettings": {
+													"type": "JsonWriteSettings",
+													"filePattern": "setOfObjects"
+												}
+											},
+											"enableStaging": false,
+											"dataIntegrationUnits": 2
+										},
+										"inputs": [
+											{
+												"referenceName": "ds_rest_json",
+												"type": "DatasetReference",
+												"parameters": {
+													"base_url": {
+														"value": "@json(pipeline().parameters.source.source_config).base_url",
+														"type": "Expression"
+													},
+													"relative_url": {
+														"value": "@item().relative_url",
+														"type": "Expression"
+													}
+												}
+											}
+										],
+										"outputs": [
+											{
+												"referenceName": "ds_adls_landing_json",
+												"type": "DatasetReference",
+												"parameters": {
+													"folder_path": {
+														"value": "@concat('files/',pipeline().parameters.source.sink_folder,'/ingest_date=',formatDateTime(pipeline().parameters.run_ts,'yyyy-MM-dd'),'/run_id=',pipeline().RunId)",
+														"type": "Expression"
+													},
+													"file_name": {
+														"value": "@item().file_name",
+														"type": "Expression"
+													}
+												}
+											}
+										]
+									},
+									{
+										"name": "count_year_range",
+										"type": "AppendVariable",
+										"dependsOn": [
+											{
+												"activity": "copy_year_range",
+												"dependencyConditions": [
+													"Succeeded"
+												]
+											}
+										],
+										"userProperties": [],
+										"typeProperties": {
+											"variableName": "row_counts",
+											"value": {
+												"value": "@string(activity('copy_year_range').output.rowsCopied)",
+												"type": "Expression"
+											}
+										}
+									}
+								],
+								"ifFalseActivities": [
+									{
+										"name": "copy_single_request",
+										"type": "Copy",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.01:00:00",
+											"retry": 2,
+											"retryIntervalInSeconds": 60,
+											"secureOutput": false,
+											"secureInput": true
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "RestSource",
+												"httpRequestTimeout": "00:02:00",
+												"requestInterval": "00.00:00:00.200",
+												"requestMethod": {
+													"value": "@item().method",
+													"type": "Expression"
+												},
+												"requestBody": {
+													"value": "@coalesce(item().body,'')",
+													"type": "Expression"
+												},
+												"additionalHeaders": {
+													"User-Agent": {
+														"value": "@variables('user_agent')",
+														"type": "Expression"
+													},
+													"Content-Type": "application/json"
+												}
+											},
+											"sink": {
+												"type": "JsonSink",
+												"storeSettings": {
+													"type": "AzureBlobFSWriteSettings"
+												},
+												"formatSettings": {
+													"type": "JsonWriteSettings",
+													"filePattern": "setOfObjects"
+												}
+											},
+											"enableStaging": false,
+											"dataIntegrationUnits": 2
+										},
+										"inputs": [
+											{
+												"referenceName": "ds_rest_json",
+												"type": "DatasetReference",
+												"parameters": {
+													"base_url": {
+														"value": "@json(pipeline().parameters.source.source_config).base_url",
+														"type": "Expression"
+													},
+													"relative_url": {
+														"value": "@item().relative_url",
+														"type": "Expression"
+													}
+												}
+											}
+										],
+										"outputs": [
+											{
+												"referenceName": "ds_adls_landing_json",
+												"type": "DatasetReference",
+												"parameters": {
+													"folder_path": {
+														"value": "@concat('files/',pipeline().parameters.source.sink_folder,'/ingest_date=',formatDateTime(pipeline().parameters.run_ts,'yyyy-MM-dd'),'/run_id=',pipeline().RunId)",
+														"type": "Expression"
+													},
+													"file_name": {
+														"value": "@item().file_name",
+														"type": "Expression"
+													}
+												}
+											}
+										]
+									},
+									{
+										"name": "count_single_request",
+										"type": "AppendVariable",
+										"dependsOn": [
+											{
+												"activity": "copy_single_request",
+												"dependencyConditions": [
+													"Succeeded"
+												]
+											}
+										],
+										"userProperties": [],
+										"typeProperties": {
+											"variableName": "row_counts",
+											"value": {
+												"value": "@string(activity('copy_single_request').output.rowsCopied)",
+												"type": "Expression"
+											}
+										}
+									}
+								]
+							}
+						},
+						{
+							"name": "respect_rate_limit",
+							"type": "Wait",
+							"dependsOn": [
+								{
+									"activity": "if_paged_by_year",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": {
+									"value": "@int(json(pipeline().parameters.source.source_config).wait_seconds)",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "finish_run_succeeded",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "for_each_request",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_finish_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"status": {
+							"value": "succeeded",
+							"type": "String"
+						},
+						"rows_json": {
+							"value": {
+								"value": "@string(variables('row_counts'))",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"new_watermark": {
+							"value": {
+								"value": "@formatDateTime(pipeline().parameters.run_ts,'yyyy-MM-dd')",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "finish_run_failed",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "for_each_request",
+						"dependencyConditions": [
+							"Failed",
+							"Skipped"
+						]
+					},
+					{
+						"activity": "start_run",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_finish_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"status": {
+							"value": "failed",
+							"type": "String"
+						},
+						"error_message": {
+							"value": {
+								"value": "@concat('One or more API requests failed: ',coalesce(activity('for_each_request')?.error?.message,'an earlier step failed, see ADF Monitor'))",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "mark_pipeline_failed",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "finish_run_failed",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@concat('One or more API requests failed: ',coalesce(activity('for_each_request')?.error?.message,'an earlier step failed, see ADF Monitor'))",
+						"type": "Expression"
+					},
+					"errorCode": "INGEST_FAILED"
+				}
+			}
+		],
+		"parameters": {
+			"source": {
+				"type": "object"
+			},
+			"master_run_id": {
+				"type": "string"
+			},
+			"run_ts": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"row_counts": {
+				"type": "Array"
+			},
+			"user_agent": {
+				"type": "String"
+			}
+		},
+		"folder": {
+			"name": "ingestion"
+		},
+		"annotations": []
+	}
+}
