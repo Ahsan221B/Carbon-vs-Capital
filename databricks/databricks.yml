@@ -1,0 +1,17 @@
+bundle:
+  name: carbon-vs-capital
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - "**/__pycache__/**"
+
+targets:
+  dev:
+    default: true
+    mode: production
+    workspace:
+      host: https://adb-7405618636507466.6.azuredatabricks.net
+      root_path: /Workspace/Shared/carbon-vs-capital/dev
