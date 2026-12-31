@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # Land daily prices
 # MAGIC
-# MAGIC Data Factory starts this job and tells it where to write. I read the ticker list from the newest copy of the company universe in landing, fetch prices one ticker at a time, and write a Parquet file plus a small summary that Data Factory reads for its audit row.
+# MAGIC Data Factory starts this job and tells it where to write. I read the ticker list from the company table in silver, fetch prices one ticker at a time, and write a Parquet file plus a small summary that Data Factory reads for its audit row.
 
 # COMMAND ----------
 
@@ -27,10 +27,15 @@ assert folder, "landing_folder is required"
 default_start = date.fromisoformat(dbutils.widgets.get("default_start"))
 end = date.today() - timedelta(days=1)  # today's session may still be open
 
-copies = sorted(Path(LANDING, "research_company_universe").glob("ingest_date=*/run_id=*/*.parquet"), key=lambda p: p.stat().st_mtime)
-universe = spark.read.parquet(str(copies[-1])).where("is_active")
+# The research table arrives as changes, so silver is the only place that knows the full current list.
+# On a brand new lake silver doesn't exist yet, and the first full copy in landing stands in for it.
+# A company that was added today gets its prices, with the full history, on the next run.
+if spark.catalog.tableExists(table("silver", "company")):
+    universe = spark.table(table("silver", "company")).where("is_active")
+else:
+    universe = spark.read.parquet(f"{LANDING}/research_company_universe_changes").where("is_active AND _cdc_operation = 'snapshot'")
 tickers = sorted(r.ticker for r in universe.select("ticker").distinct().collect())
-print(f"{len(tickers)} tickers from {copies[-1]}")
+print(f"{len(tickers)} tickers")
 
 # COMMAND ----------
 
