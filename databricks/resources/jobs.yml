@@ -1,0 +1,41 @@
+# Two small jobs on serverless compute. Data Factory starts both, so neither has a schedule.
+resources:
+  jobs:
+    ingest_prices:
+      name: cvc-ingest-prices
+      max_concurrent_runs: 1
+      parameters:
+        - name: landing_folder
+          default: ""
+        - name: watermark
+          default: ""
+      tasks:
+        - task_key: ingest_prices
+          notebook_task:
+            notebook_path: ../jobs/ingest_prices.py
+          environment_key: prices
+          timeout_seconds: 5400
+      environments:
+        - environment_key: prices
+          spec:
+            client: "3"
+            dependencies:
+              - yfinance==1.9.0
+
+    landing_to_silver:
+      name: cvc-landing-to-silver
+      max_concurrent_runs: 1
+      parameters:
+        - name: run_label
+          default: "manual"
+      tasks:
+        - task_key: bronze
+          notebook_task:
+            notebook_path: ../jobs/bronze.py
+          timeout_seconds: 3600
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          notebook_task:
+            notebook_path: ../jobs/silver.py
+          timeout_seconds: 3600
