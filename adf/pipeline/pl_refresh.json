@@ -1,0 +1,97 @@
+{
+	"name": "pl_refresh",
+	"properties": {
+		"description": "The full refresh: ingest the sources of one run group, then load bronze and silver in Databricks. Silver still runs when one source fails, because the other sources are fine, but the run is marked as failed at the end.",
+		"activities": [
+			{
+				"name": "ingest",
+				"type": "ExecutePipeline",
+				"dependsOn": [],
+				"policy": {
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "pl_ingest_master",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"run_group": {
+							"value": "@pipeline().parameters.run_group",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "landing_to_silver",
+				"type": "DatabricksJob",
+				"dependsOn": [
+					{
+						"activity": "ingest",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.02:00:00",
+					"retry": 1,
+					"retryIntervalInSeconds": 120,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"jobId": "417224409364816",
+					"jobParameters": {
+						"run_label": {
+							"value": "@pipeline().RunId",
+							"type": "Expression"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_databricks_carboncap",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "fail_if_ingest_failed",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "ingest",
+						"dependencyConditions": [
+							"Failed"
+						]
+					},
+					{
+						"activity": "landing_to_silver",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": "At least one source failed to ingest. See etl.pipeline_run_audit.",
+					"errorCode": "INGEST_FAILED"
+				}
+			}
+		],
+		"parameters": {
+			"run_group": {
+				"type": "string",
+				"defaultValue": "daily"
+			}
+		},
+		"concurrency": 1,
+		"folder": {
+			"name": "orchestration"
+		},
+		"annotations": []
+	}
+}

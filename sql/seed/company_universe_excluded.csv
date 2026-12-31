@@ -1,0 +1,64 @@
+ticker,company_name,cik,reason
+APAM,Artisan Partners Asset Management Inc,0001517302,"financial or investment company, SIC 6282"
+APO,Apollo Global Management Inc,0001858681,"financial or investment company, SIC 6282"
+AQN,Algonquin Power & Utilities Corp,0001174169,does not file 10-K (forms: 40-F)
+ARES,Ares Management Corp,0001176948,"financial or investment company, SIC 6282"
+B,Barrick Mining Corp,0000756894,"does not file 10-K (forms: 40-F,20-F)"
+BAC,Bank of America Co,0000070858,"financial or investment company, SIC 6021"
+BAM,Brookfield Asset Management Ltd,0001937926,subsidiary of brookfield corp
+BEN,Franklin Resources Inc,0000038777,"financial or investment company, SIC 6282"
+BHP,BHP Group Ltd,0000811809,does not file 10-K (forms: 20-F)
+BLK,BlackRock Inc,0002012383,"financial or investment company, SIC 6211"
+BMO,Bank of Montreal,0000927971,"financial or investment company, SIC 6029"
+BN,Brookfield Corp,0002161815,does not file 10-K (forms: )
+BNY,Bank of New York Mellon Corp,0001390777,"financial or investment company, SIC 6022"
+BP,BP PLC,0000313807,does not file 10-K (forms: 20-F)
+BX,Blackstone Inc,0001393818,"financial or investment company, SIC 6282"
+C,Citigroup Inc,0000831001,"financial or investment company, SIC 6021"
+CG,Carlyle Group Inc,0001527166,"financial or investment company, SIC 6282"
+CPXXY,Capital Power Corp,0002071911,does not file 10-K (forms: )
+CVE,Cenovus Energy Inc,0001475260,does not file 10-K (forms: 40-F)
+CX,CEMEX SAB de CV,0001076378,does not file 10-K (forms: 20-F)
+ELC,Entergy Louisiana LLC,0001348952,subsidiary of entergy corp
+EMA,Emera Inc,0001127248,does not file 10-K (forms: 40-F)
+FTS,Fortis Inc,0001666175,does not file 10-K (forms: 40-F)
+GGB,Gerdau SA,0001073404,does not file 10-K (forms: 20-F)
+GS,Goldman Sachs Group Inc,0000886982,"financial or investment company, SIC 6211"
+GSM,Ferroglobe PLC,0001639877,does not file 10-K (forms: 20-F)
+HSBC,HSBC holdings plc,0001089113,"financial or investment company, SIC 6035"
+IHICF,IHI Corp,0001567526,does not file 10-K (forms: )
+ITOCF,ITOCHU Corp,0000355363,does not file 10-K (forms: )
+JPM,JPMorgan Chase & Co Corp,0000019617,"financial or investment company, SIC 6021"
+KEN,Kenon Holdings Ltd,0001611005,does not file 10-K (forms: 20-F)
+KEP,Korea Electric Power Corp,0000887225,does not file 10-K (forms: 20-F)
+KKR,KKR & Co. Inc,0001404912,"financial or investment company, SIC 6282"
+MAC,Macerich Co,0000912242,"financial or investment company, SIC 6798"
+MARA,Mara Holdings Inc,0001507605,"financial or investment company, SIC 6199"
+MARUF,Marubeni Corp,0000801645,does not file 10-K (forms: )
+MEOH,Methanex Corp,0000886977,does not file 10-K (forms: 40-F)
+MFG,Mizuho Financial Group Inc,0001335730,"financial or investment company, SIC 6021"
+MIMTF,Mitsubishi Materials Corp,0001460447,does not file 10-K (forms: )
+MS,Morgan Stanley,0000895421,"financial or investment company, SIC 6211"
+MUFG,Mitsubishi UFJ Financial Group Inc,0000067088,"financial or investment company, SIC 6029"
+NGG,National Grid PLC,0001004315,does not file 10-K (forms: 20-F)
+NOA,North American Construction Group Ltd,0001368519,"does not file 10-K (forms: 40-F,20-F)"
+NTR,Nutrien Ltd,0001725964,does not file 10-K (forms: 40-F)
+OWL,Blue Owl Capital Inc,0001823945,"financial or investment company, SIC 6282"
+PCG-PE,Pacific Gas and Electric Co,0000075488,subsidiary of pg&e corp
+PKX,POSCO Holdings Inc,0000889132,does not file 10-K (forms: 20-F)
+RIO,Rio Tinto PLC,0000863064,does not file 10-K (forms: 20-F)
+RY,Royal Bank of Canada,0001000275,"financial or investment company, SIC 6029"
+SHEL,Shell PLC,0001306965,does not file 10-K (forms: 20-F)
+SLF,Sun Life Financial Inc,0001097362,"financial or investment company, SIC 6311"
+SSL,Sasol,0000314590,does not file 10-K (forms: 20-F)
+STT,State Street Corp,0000093751,"financial or investment company, SIC 6022"
+SU,Suncor Energy Inc,0000311337,does not file 10-K (forms: 40-F)
+THYCF,Taiheiyo Cement Corp,0001446689,does not file 10-K (forms: )
+TM,Toyota Motor Corp,0001094517,does not file 10-K (forms: 20-F)
+TROW,T. Rowe Price Group Inc,0001113169,"financial or investment company, SIC 6282"
+TRP,TC Energy Corp,0001232384,does not file 10-K (forms: 40-F)
+TTE,TotalEnergies SE,0000879764,does not file 10-K (forms: 20-F)
+TYHOY,Toyota Tsusho Corp,0002018139,does not file 10-K (forms: )
+UBS,UBS Group AG,0001610520,"financial or investment company, SIC 6021"
+UELMO,Union Electric Co,0000100826,subsidiary of ameren corp
+YKCLY,Yamato Kogyo Co Ltd,0002107946,does not file 10-K (forms: )

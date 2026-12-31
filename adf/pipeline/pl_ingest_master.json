@@ -1,0 +1,243 @@
+{
+	"name": "pl_ingest_master",
+	"properties": {
+		"description": "I read the enabled rows of the control table and call the right child pipeline for each one, in priority order. A failing source does not stop the others, but it does mark this run as failed so the alert fires.",
+		"activities": [
+			{
+				"name": "lookup_sources",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 4,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "@concat('SELECT source_id, source_name, source_type, load_type, endpoint_or_path, sink_folder, watermark_type, watermark_value, source_config FROM etl.source_control WHERE is_enabled = 1 AND (''',pipeline().parameters.run_group,''' = ''all'' OR run_group = ''',pipeline().parameters.run_group,''') AND (''',pipeline().parameters.source_name,''' = '''' OR source_name = ''',pipeline().parameters.source_name,''') ORDER BY priority, source_id')",
+							"type": "Expression"
+						},
+						"queryTimeout": "00:05:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "ds_sql_etl_meta",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
+				}
+			},
+			{
+				"name": "for_each_source",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "lookup_sources",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('lookup_sources').output.value",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "switch_source_type",
+							"type": "Switch",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"on": {
+									"value": "@item().source_type",
+									"type": "Expression"
+								},
+								"cases": [
+									{
+										"value": "sql_table",
+										"activities": [
+											{
+												"name": "run_sql_table",
+												"type": "ExecutePipeline",
+												"dependsOn": [],
+												"policy": {
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"pipeline": {
+														"referenceName": "pl_ingest_sql_table",
+														"type": "PipelineReference"
+													},
+													"waitOnCompletion": true,
+													"parameters": {
+														"source": {
+															"value": "@item()",
+															"type": "Expression"
+														},
+														"master_run_id": {
+															"value": "@pipeline().RunId",
+															"type": "Expression"
+														},
+														"run_ts": {
+															"value": "@pipeline().TriggerTime",
+															"type": "Expression"
+														}
+													}
+												}
+											}
+										]
+									},
+									{
+										"value": "http_file",
+										"activities": [
+											{
+												"name": "run_http_file",
+												"type": "ExecutePipeline",
+												"dependsOn": [],
+												"policy": {
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"pipeline": {
+														"referenceName": "pl_ingest_http_file",
+														"type": "PipelineReference"
+													},
+													"waitOnCompletion": true,
+													"parameters": {
+														"source": {
+															"value": "@item()",
+															"type": "Expression"
+														},
+														"master_run_id": {
+															"value": "@pipeline().RunId",
+															"type": "Expression"
+														},
+														"run_ts": {
+															"value": "@pipeline().TriggerTime",
+															"type": "Expression"
+														}
+													}
+												}
+											}
+										]
+									},
+									{
+										"value": "rest_api",
+										"activities": [
+											{
+												"name": "run_rest_api",
+												"type": "ExecutePipeline",
+												"dependsOn": [],
+												"policy": {
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"pipeline": {
+														"referenceName": "pl_ingest_rest_api",
+														"type": "PipelineReference"
+													},
+													"waitOnCompletion": true,
+													"parameters": {
+														"source": {
+															"value": "@item()",
+															"type": "Expression"
+														},
+														"master_run_id": {
+															"value": "@pipeline().RunId",
+															"type": "Expression"
+														},
+														"run_ts": {
+															"value": "@pipeline().TriggerTime",
+															"type": "Expression"
+														}
+													}
+												}
+											}
+										]
+									},
+									{
+										"value": "databricks_job",
+										"activities": [
+											{
+												"name": "run_databricks_job",
+												"type": "ExecutePipeline",
+												"dependsOn": [],
+												"policy": {
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"pipeline": {
+														"referenceName": "pl_ingest_databricks_job",
+														"type": "PipelineReference"
+													},
+													"waitOnCompletion": true,
+													"parameters": {
+														"source": {
+															"value": "@item()",
+															"type": "Expression"
+														},
+														"master_run_id": {
+															"value": "@pipeline().RunId",
+															"type": "Expression"
+														},
+														"run_ts": {
+															"value": "@pipeline().TriggerTime",
+															"type": "Expression"
+														}
+													}
+												}
+											}
+										]
+									}
+								],
+								"defaultActivities": [
+									{
+										"name": "unknown_source_type",
+										"type": "Fail",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"message": {
+												"value": "@concat('No child pipeline for source type ',item().source_type)",
+												"type": "Expression"
+											},
+											"errorCode": "UNKNOWN_SOURCE_TYPE"
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"run_group": {
+				"type": "string",
+				"defaultValue": "all"
+			},
+			"source_name": {
+				"type": "string",
+				"defaultValue": ""
+			}
+		},
+		"concurrency": 1,
+		"folder": {
+			"name": "ingestion"
+		},
+		"annotations": []
+	}
+}
