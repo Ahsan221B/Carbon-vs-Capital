@@ -2,7 +2,7 @@
 
 I am building a batch lakehouse on Azure that links independently measured greenhouse gas emissions to US listed companies, so I can ask whether markets price in carbon. Company climate disclosures are self reported and inconsistent. [Climate TRACE](https://climatetrace.org) publishes satellite and model based emissions for individual facilities, together with who owns them. This project joins that data to SEC financials and daily stock prices, and serves the result to a Power BI dashboard through Snowflake.
 
-**Status:** Phase 1 (ingestion) in progress. Phase 0 (setup and exploration) is complete.
+**Status:** Phases 0 to 2 are complete. Eight sources arrive in the lake through one metadata driven pipeline and end up in tested silver tables. Next is Phase 3, change data capture.
 
 ## Research questions
 
@@ -14,7 +14,7 @@ I am building a batch lakehouse on Azure that links independently measured green
 
 ## Architecture
 
-I add to this diagram as each piece is built. Green boxes exist today, the amber box is being built now, and dashed grey boxes are planned.
+I add to this diagram as each piece is built. Green boxes work today and dashed grey boxes are planned.
 
 ```mermaid
 flowchart LR
@@ -59,33 +59,34 @@ flowchart LR
     GD --> SF --> PBI
 
     classDef done fill:#d4edda,stroke:#2e7d32,color:#1b1b1b;
-    classDef building fill:#fff3cd,stroke:#b8860b,color:#1b1b1b;
     classDef planned fill:#f2f2f2,stroke:#9e9e9e,stroke-dasharray:5 5,color:#555;
 
-    class RES,META,LD,BR,SV,GD,DBX,KV done;
-    class ADF building;
-    class SF,PBI planned;
+    class RES,META,LD,BR,SV,DBX,KV,ADF done;
+    class GD,SF,PBI planned;
 ```
 
-**What exists today**
+**What works today**
 
-* An ADLS Gen2 storage account with `landing`, `bronze`, `silver` and `gold` containers, governed by a Unity Catalog catalog called `carbon_capital`.
-* Azure Databricks with Unity Catalog, an access connector (managed identity, no keys) and a Key Vault backed secret scope.
-* Azure Key Vault for every secret. Nothing sensitive lives in this repository.
-* Azure Data Factory (`adf-carboncap-dev-zm`) with a system assigned managed identity. Pipelines are next.
-* Two free Azure SQL databases. `sqldb-research` plays an internal analyst system whose edits change data capture will pick up later. `sqldb-etl-meta` holds the control table that drives ingestion and an audit table with one row per pipeline run.
+* **One pipeline for every source.** `pl_ingest_master` reads a control table and calls one of four small pipelines. Adding a source means adding a row, not building a pipeline.
+* **Loads that can't skip data.** The watermark moves only after a successful copy, in the same database transaction as the audit row.
+* **Bronze keeps the raw truth.** Auto Loader appends new files as text, so a change at the source can't break it.
+* **Silver is typed, checked and safe to rerun.** Bad rows go to a quarantine table with the reason. Running the job twice changes nothing the second time.
+* **No passwords anywhere.** Everything talks through managed identities, and the few secrets live in Key Vault.
 
-**How ingestion will work**
+**What I found on the way**
 
-One parameterised ADF pipeline reads the enabled rows of the control table, loops over them and calls a small child pipeline for each source type (HTTP files, REST APIs, SQL tables, a Databricks job for prices). Each child opens an audit row, lands raw files in `landing`, and then closes the audit row. The watermark only moves forward after a successful copy, inside the same transaction as the audit update, so a failed run can never skip data. Adding a source means inserting a row, not building a pipeline.
+* Two Climate TRACE releases one month apart disagree by 45% on cement and by 46% on oil and gas transport. Any result has to name its release ([ADR 0013](docs/adr/0013-climate-trace-public-package.md)).
+* Facility data covers only about two thirds of US cement emissions, but at least 95% in fourteen of the sixteen subsectors.
+* Adding up the ownership file makes Vanguard and BlackRock look like the biggest emitters in the country, because it lists shareholders next to operators. My universe has 115 companies that really own plants ([ADR 0012](docs/adr/0012-company-universe-final-rule.md)).
+* Data Factory starts each JSON file with an invisible mark that would have silently removed a full year of SEC data. A test now guards against it.
 
 ## Roadmap
 
 | Phase | What I build | Status |
 |---|---|---|
 | 0. Setup and exploration | Azure resource group, ADLS, Key Vault, Databricks with Unity Catalog, Climate TRACE exploration | Done |
-| 1. Ingestion | Azure SQL research and metadata databases, metadata driven ADF pipeline for files, APIs and the database | In progress |
-| 2. Bronze to silver | Auto Loader, cleaning, units, deduplication, data quality checks and quarantine | Planned |
+| 1. Ingestion | Azure SQL research and metadata databases, metadata driven ADF pipeline for files, APIs and the database | Done |
+| 2. Bronze to silver | Auto Loader, cleaning, units, deduplication, data quality checks and quarantine | Done |
 | 3. CDC and SCD2 | Change data capture from Azure SQL, Delta MERGE with deletes, SCD Type 2 company dimension | Planned |
 | 4. Entity resolution | Matching Climate TRACE owners to listed companies, with a labelled evaluation set | Planned |
 | 5. Gold | Star schema and carbon metrics | Planned |
@@ -96,7 +97,7 @@ One parameterised ADF pipeline reads the enabled rows of the control table, loop
 
 | Source | What it gives me | How it arrives |
 |---|---|---|
-| Climate TRACE v5.11.0 | Facility emissions by month and facility ownership | Bulk CSV files over HTTP |
+| Climate TRACE v5.10.0 | Facility emissions by month and facility ownership | Public zip package over HTTP |
 | SEC EDGAR | Revenue and other financials, CIK to ticker map | REST API |
 | GLEIF and OpenFIGI | Legal entity identifiers, parent companies, identifier to ticker mapping | REST API |
 | yfinance | Daily prices | Python job in Databricks |
@@ -107,17 +108,28 @@ One parameterised ADF pipeline reads the enabled rows of the control table, loop
 | Folder | Contents |
 |---|---|
 | `adf/` | Data Factory pipelines, datasets and linked services (synced from ADF Git mode) |
-| `databricks/` | Notebooks and the Python package |
+| `databricks/` | Asset bundle: the Python package, the job notebooks and the job definitions |
 | `sql/azure_sql/` | DDL for the Azure SQL databases, numbered in the order they run |
 | `notebooks/exploration/` | Phase 0 exploration of Climate TRACE emissions and ownership |
 | `docs/adr/` | Architecture decision records |
+| `docs/data-dictionary.md` | Every silver table, its key and its known gaps |
 | `infra/SETUP_LOG.md` | Every Azure resource I created, with settings, reasons and cost |
-| `tests/` | Unit tests |
+| `sql/seed/` | The company universe, and the companies I left out with the reason |
+| `tests/` | Unit tests that run without Azure |
 | `powerbi/` | The Power BI report as a `.pbip` project |
+
+## Run the tests
+
+The tests need Python 3.11 and Java 17, and no Azure account.
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
 ## Key decisions
 
-Each meaningful choice has an architecture decision record in [`docs/adr/`](docs/adr/): the Azure region, how Snowflake is loaded, deferring Terraform to Phase 7, the price source, the company universe rule, the Power BI file format and the Databricks compute strategy.
+Each meaningful choice has an architecture decision record in [`docs/adr/`](docs/adr/). The most useful ones to start with are metadata driven ingestion ([0011](docs/adr/0011-metadata-driven-ingestion.md)), the company universe ([0012](docs/adr/0012-company-universe-final-rule.md)) and how silver handles bad data and reruns ([0015](docs/adr/0015-silver-quality-and-reruns.md)).
 
 ## Cost
 

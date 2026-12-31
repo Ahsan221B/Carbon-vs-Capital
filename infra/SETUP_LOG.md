@@ -488,6 +488,77 @@ Access to Databricks comes later, when ADF starts triggering the prices job.
 
 ---
 
+## 2026-12-31: Databricks moved from trial to Premium
+
+The trial ended on 13 October and the workspace refused to start any compute. I changed the pricing tier to Premium in place, with every other setting unchanged, and serverless compute came back within two minutes. The workspace itself has no fixed fee. I only pay while something runs.
+
+| Setting | Before | After |
+|---|---|---|
+| Pricing tier | Trial | Premium |
+| No public IP | Disabled | Disabled (kept on purpose, so no NAT gateway appears) |
+
+---
+
+## 2026-12-31: Temporary identity for the build
+
+I needed command line access to build Phase 1 and 2. Signing in with a device code failed with error 530035, because Microsoft security defaults block that method for this directory. I kept the security defaults on and created a service principal instead.
+
+| Setting | Value | Why |
+|---|---|---|
+| Name | `sp-carboncap-build` | |
+| Credential | Certificate, valid until 7 January 2027 | No password to leak, and it expires on its own |
+| Scope | Contributor on `rg-carbon-capital-dev` only | It can't touch anything else in the subscription |
+| Data access | Key Vault Secrets Officer, Storage Blob Data Contributor on `landing`, all privileges on the `carbon_capital` catalog, `db_owner` in both databases | Needed to create tables and test the pipelines |
+
+**To do:** delete it once the build is finished (see Teardown).
+
+---
+
+## 2026-12-31: Pipelines, jobs and secrets for Phase 1 and 2
+
+**Data Factory**
+
+| Item | Name | Notes |
+|---|---|---|
+| Linked services | `ls_http_public`, `ls_rest_public` | One each for every public file server and API. The address comes from the control table |
+| | `ls_databricks_carboncap` | Managed identity, no token. The factory is Contributor on the workspace |
+| Pipelines | `pl_refresh` | Runs ingestion, then bronze and silver |
+| | `pl_ingest_master` | Reads the control table and calls one child per source type |
+| | `pl_ingest_sql_table`, `pl_ingest_http_file`, `pl_ingest_rest_api`, `pl_ingest_databricks_job` | The four children |
+| Triggers | `tr_daily`, `tr_weekly` | Tested, then left **stopped** so nothing runs or costs money when I am away |
+
+**Databricks**
+
+| Item | Name | Notes |
+|---|---|---|
+| Asset bundle | `databricks/databricks.yml` | Deployed with `databricks bundle deploy` |
+| Jobs | `cvc-ingest-prices`, `cvc-landing-to-silver` | Serverless, no schedule. Data Factory starts them |
+| Volume | `carbon_capital.bronze.checkpoints` | Auto Loader checkpoints |
+
+**Key Vault secrets**
+
+| Secret | Used for |
+|---|---|
+| `sec-user-agent` | Header for SEC, which requires a contact email. Only the two SEC sources read it |
+| `public-user-agent` | Header for every other API. No personal data in it |
+
+**Test:** on 1 January I let a scheduled trigger start `pl_refresh` for all eight sources. It finished in 27 minutes without help.
+
+| What I checked | Result |
+|---|---|
+| Files that had not changed | Climate TRACE and the SEC ticker list were skipped |
+| Prices | 805 rows for the ten day overlap, instead of 198,337 on the first load |
+| Silver tables | Ten tables did not change at all. `company_fact` gained 3 rows and updated 18, and `company_financials_annual` followed, because three companies had filed with SEC between my two runs |
+| Rerun without new data | Zero rows changed |
+
+**Ownership:** both jobs run as my own user and I own every bronze and silver table, so nothing depends on the build identity. After a new `databricks bundle deploy` by another identity, check the "Run as" setting of the jobs.
+
+**Estimated cost:** one full refresh is about 35 copy activities at two units for one minute, which is roughly $0.30, plus a few minutes of serverless compute. A daily refresh of the research tables and prices is a few cents plus compute.
+
+> Data Factory bills each copy for at least one minute, however small it is. That is why SEC financials are loaded by concept and not by company (ADR 0014).
+
+---
+
 ## Known limitations (development environment)
 
 - LRS only. Bronze contains data that can't be recreated later (CDC history, daily price snapshots); production would use ZRS or GZRS.
@@ -503,6 +574,7 @@ Access to Databricks comes later, when ADF starts triggering the prices job.
 - Classic VM sizes are restricted for this subscription in East US 2; development runs on serverless until lifted (ADR 0008 update).
 - The cluster policy is a guardrail against mistakes; a workspace admin can still create clusters outside it.
 - Azure SQL uses a public endpoint with "Allow Azure services" switched on, so ADF's shared integration runtime can reach it; Entra only authentication is the gate. Production would use a private endpoint.
+- There is no failure alert yet. It needs the `Microsoft.Insights` resource provider, which has to be registered once by the subscription owner.
 - The free Azure SQL database keeps 7 days of point in time restore on locally redundant backup storage, with no long term retention.
 
 ## Teardown
@@ -512,5 +584,6 @@ Access to Databricks comes later, when ADF starts triggering the prices job.
 - A deleted Key Vault stays soft-deleted for 7 days and its name stays reserved. To reuse the name
   sooner, purge it: Key Vaults → Manage deleted vaults → Purge.
 - Deleting the Databricks workspace also deletes its managed resource group.
+- **Build identity:** delete `sp-carboncap-build` in Entra ID, App registrations. Its database users can be removed with `DROP USER [sp-carboncap-build]` in both databases.
 - **Data Factory:** stop any triggers, then delete `adf-carboncap-dev-zm`. Its managed identity and role assignments go with it.
 - **Azure SQL:** delete the databases, then the logical server. A free offer database can be recreated later as long as the subscription stays under 10 free databases in the same region.
