@@ -1,0 +1,39 @@
+{
+	"name": "tr_weekly",
+	"properties": {
+		"description": "Every source, once a week. Kept stopped when I am not using the project.",
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "pl_refresh",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"run_group": "all"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Week",
+				"interval": 1,
+				"startTime": "2027-01-04T04:20:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						20
+					],
+					"hours": [
+						4
+					],
+					"weekDays": [
+						"Sunday"
+					]
+				}
+			}
+		}
+	}
+}

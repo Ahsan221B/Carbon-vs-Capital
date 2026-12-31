@@ -1,0 +1,43 @@
+{
+	"name": "tr_daily",
+	"properties": {
+		"description": "Research tables and prices, every weekday after the US market has closed. Kept stopped when I am not using the project.",
+		"annotations": [],
+		"runtimeState": "Stopped",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "pl_refresh",
+					"type": "PipelineReference"
+				},
+				"parameters": {
+					"run_group": "daily"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Week",
+				"interval": 1,
+				"startTime": "2027-01-04T02:20:00Z",
+				"timeZone": "UTC",
+				"schedule": {
+					"minutes": [
+						20
+					],
+					"hours": [
+						2
+					],
+					"weekDays": [
+						"Tuesday",
+						"Wednesday",
+						"Thursday",
+						"Friday",
+						"Saturday"
+					]
+				}
+			}
+		}
+	}
+}
