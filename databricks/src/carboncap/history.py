@@ -34,14 +34,18 @@ def history_from_feed(
 ) -> int:
     """Read only the versions of `source` I have not seen yet and turn them into history.
 
-    The first run has no feed to start from, so it takes the table as it is. The history is written
-    before the progress. If the job stops in between, the next run reads the same versions again,
-    which changes nothing.
+    The first run has no feed to start from, so it takes the table as it is. After that, closed
+    versions exist nowhere else, so nothing here ever rebuilds or deletes them. If the progress is
+    lost, I start from the newest version the history mentions. Reading a version twice changes nothing.
     """
-    last, newest = last_version_read(spark, progress, source), current_version(spark, source)
-    if last is None or not spark.catalog.tableExists(target):
+    newest = current_version(spark, source)
+    last = last_version_read(spark, progress, source)
+    exists = spark.catalog.tableExists(target)
+    if exists and last is None:
+        last = int(spark.table(target).agg({"valid_from_lsn": "max"}).first()[0] or 0)
+    if not exists:
         log = cdc.log_from_table(prepare(spark.sql(f"SELECT * FROM {source} VERSION AS OF {newest}")), newest)
-        upsert(spark, cdc.scd2(log, keys, tracked), target, ["version_key"], delete_missing=True)
+        upsert(spark, cdc.scd2(log, keys, tracked), target, ["version_key"])
     elif newest > last:
         feed = (
             spark.read.option("readChangeFeed", "true").option("startingVersion", last + 1)
