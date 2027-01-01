@@ -36,8 +36,9 @@ resources:
             notebook_path: ../jobs/ingest_gleif_children.py
           timeout_seconds: 3600
 
+    # The key keeps its old name, because a new one would create a second job
     landing_to_silver:
-      name: cvc-landing-to-silver
+      name: cvc-landing-to-gold
       max_concurrent_runs: 1
       parameters:
         - name: run_label
@@ -59,6 +60,12 @@ resources:
           notebook_task:
             notebook_path: ../jobs/match_owners.py
           environment_key: matching
+          timeout_seconds: 3600
+        - task_key: gold
+          depends_on:
+            - task_key: match_owners
+          notebook_task:
+            notebook_path: ../jobs/gold.py
           timeout_seconds: 3600
       environments:
         - environment_key: matching
