@@ -2,7 +2,7 @@
 
 I treat the matcher like a model: a labelled sample, a target set before I looked (at least 95% precision for what is accepted without a person), thresholds chosen on one part of the sample and tested on the other, and a list of the errors.
 
-> **These results are provisional.** The labels are drafts. 123 of them rest on a document that the matcher did not use, and 151 still have to be looked up. The final result is the one in the group "checked", and that group is empty until I have gone through the list.
+> **The short version.** Of the owners that the matcher accepts by itself, 95.3% are right. The 95% interval runs from 89.5% to 98.0%. So the target of 95% is met as a single number, but the sample is too small to prove it.
 
 ## The sample
 
@@ -24,32 +24,42 @@ People, states and placeholders such as "small shareholder(s)" are not in the sa
 
 **Sources.** Most come from the subsidiary lists that companies file with their 10-K, from press releases about a sale, or from GLEIF. For owners that the matcher found through GLEIF I used the path in Climate TRACE, which that stage doesn't look at. For owners found through the path, the path is no evidence, so those need another document.
 
-## Results on the draft labels
+**How the labels were checked.** 123 labels had a document from the start. The other 151 went through a review: two reviews of the whole list, compared row by row, and a search for a document where they were in doubt. The column `checked_by` says how each label was settled:
+
+| `checked_by` | Labels | Meaning |
+|---|---|---|
+| `two reviews` | 131 | Both reviews agree with the draft. No new document was opened |
+| `document` | 6 | Settled with a filing or a press release |
+| `best guess` | 14 | No document was found. Most of them are owners I expect to be private |
+
+The review changed two labels. Shady Hills Power no longer belongs to General Electric, because Seminole Electric took over the plant in December 2024. Revloc Reclamation now counts for Babcock & Wilcox, which is a best guess.
+
+## Results
 
 | Labels | Right | Wrong | Missed | Precision (95% interval) | Recall |
 |---|---|---|---|---|---|
-| Checked by me | 0 | 0 | 0 | not yet | not yet |
-| Draft with a document (123) | 58 | 4 | 25 | 93.5% (84.6% to 97.5%) | 69.9% |
-| All drafts (274) | 103 | 4 | 65 | 96.3% (90.8% to 98.5%) | 61.3% |
+| **All labels (274)** | 102 | 5 | 66 | **95.3% (89.5% to 98.0%)** | 60.7% |
+| With a document (129) | 60 | 5 | 26 | 92.3% (83.2% to 96.7%) | 69.8% |
+| Reviewed (151) | 44 | 1 | 41 | 97.8% (88.4% to 99.6%) | 51.8% |
 
-Three warnings about these numbers:
+What to keep in mind:
 
-* The group with documents looks worse than the matcher is, because I looked up the suspicious cases first. All four errors are in it.
-* The target of 95% lies inside both intervals. So I can't claim yet that it is reached.
+* **This measures the automatic matching, before any override.** I have since corrected all five errors by hand in `research.analyst_overrides`. Counting those as right would only show that I can copy my own answers.
+* The group with documents looks worse than the matcher is, because the suspicious cases were looked up first. All five errors are in it.
 * I shaped the score while looking at the real names, before the sample was drawn. So the test part is not completely unseen.
 
 | Stage | Right | Labelled |
 |---|---|---|
 | LEI | 20 | 20 |
 | GLEIF parent | 30 | 30 |
-| Ownership chain | 51 | 55 |
+| Ownership chain | 50 | 55 |
 | Similar name | 2 | 2 |
 
-The recall counts owners, not emissions. Most missed owners are subsidiaries whose parent is matched in the same path, so their plants are attributed anyway. Of the 65 missed ones, 56 are in the review list and wait for a decision.
+The recall counts owners, not emissions. Most missed owners are subsidiaries whose parent is matched in the same path, so their plants are attributed anyway. Of the 66 missed ones, 57 are in the review list and wait for a decision.
 
 ## Choosing the thresholds
 
-Only similar names have a score that can be tuned. This is the tune part of all drafts:
+Only similar names have a score that can be tuned. This is the tune part of all labels. The review did not move these numbers, so the thresholds stay as they were:
 
 | Accept from | Right | Wrong |
 |---|---|---|
@@ -64,7 +74,7 @@ Below 0.90 wrong matches appear at once, so **0.90** is the line for accepting. 
 
 ## The errors
 
-**Wrong matches.** All four come from the ownership chain, and in all four the source is the problem:
+**Wrong matches.** All five come from the ownership chain, and in all five the source is the problem:
 
 | Owner | Matched | Why it is wrong |
 |---|---|---|
@@ -72,8 +82,30 @@ Below 0.90 wrong matches appear at once, so **0.90** is the line for accepting. 
 | Indiana-Kentucky Electric Corp | AEP | A subsidiary of the one above |
 | Generation Bridge II Connecticut LLC | PSEG | PSEG sold these plants to ArcLight in February 2022 |
 | Lively Grove Energy Partners LLC | Peabody | Peabody sold this share in 2016 |
+| Shady Hills Power Co LLC | General Electric | Seminole Electric took over the plant in December 2024 |
 
-They touch five plants. Ruling them out takes 65.9 Mt away from listed companies, which is 1.1% of everything attributed. The decisions belong in `research.analyst_overrides`.
+## What I corrected by hand
+
+Seven decisions are in `research.analyst_overrides` ([script](../sql/azure_sql/research/006_first_overrides.sql)): a `no_match` for the five errors above, and two more.
+
+* **Talen Montana** is matched to Talen Energy. The source still has PPL above it.
+* **4C Acquisition** gets a `no_match` for its plant share, and its label here stays Pinnacle West. These are two different questions. Pinnacle West [still owns the company](https://www.sec.gov/Archives/edgar/data/764622/000076462226000041/pnw-20260630.htm), but the company sold its 7% of two units of Four Corners. The label answers who owns 4C. The override answers who gets the emissions of the plant.
+
+The effect on 2021 to 2025:
+
+| | Before | After |
+|---|---|---|
+| Attributed to a listed company | 5,802.8 Mt | 5,734.0 Mt |
+| Share of everything in scope | 35.8% | 35.4% |
+| Share without oil and gas production and transport | 50.1% | 49.5% |
+
+## Known limitations
+
+* **Ohio Valley Electric.** AEP holds about 43.47% of it. The matching links an owner to a company only when the company holds more than half, and an override is all or nothing. So none of Clifty Creek and Kyger Creek counts for AEP, and its emissions are somewhat too low. Before the override they were much too high, with 100%.
+* **Old owners in the source.** When a company sells a plant, the source can keep the old owner for years. I find such cases only when I look for them, so there are probably more.
+* **Precision is measured before the overrides,** as said above.
+* **Mergers and sales in 2026 and later need another look.** Black Hills and NorthWestern became Bright Horizon Energy (HZN) in November 2026. The source still lists the two apart, so HZN has only the plants of Black Hills here. I was not sure about this one in the review, and it should be checked with the next release. DTE Energy Resources and DTE Energy Services, Wallingford Energy and Public Service Company of New Mexico have a sale that is signed or waiting for approval.
+* **One more suspicious owner.** The source puts Alliant Energy above Edgewater Generation, which holds the Fairless Energy Center. Edgewater belonged to [Lotus Infrastructure](https://privateequityinfo.com/directory/private-equity-portfolio-company/1/edgewater-generation), and Vistra [bought the plant](https://www.powermag.com/vistra-to-acquire-2-6-gw-gas-fleet-for-1-9b-citing-surging-u-s-power-demand) in October 2025. It was not in the sample. I have not corrected it yet, and it adds about 3.2 Mt a year to Alliant.
 
 **Typical misses**
 
@@ -83,10 +115,8 @@ They touch five plants. Ruling them out takes 65.9 Mt away from listed companies
 
 **Good rejections.** Eagle Specialty Materials runs coal mines and has nothing to do with Eagle Materials, which makes cement. It scores 0.85 and would have brought 20 Mt to the wrong company.
 
-## Check the labels and get the final result
+## Run it again
 
-1. Open `owner_labels.csv`. The rows that need a look come first, and `check_order` 1 are the accepted matches, which decide the precision. There are 45 of them.
-2. Write the right ticker, or `none`, into `checked_label`, and a name into `checked_by`.
-3. Run `python eval/evaluate.py`. It needs nothing but Python.
+`python eval/evaluate.py` needs nothing but Python. To change a label, write the ticker or `none` into `checked_label` and how it was checked into `checked_by`.
 
-`predictions.csv` is a copy of the rows of `silver.owner_company_match` for the labelled owners.
+`predictions.csv` is a copy of what the automatic stages said for the labelled owners, taken from `silver.owner_company_match` before the first override. To take a new copy, use the columns that start with `automatic_`.
