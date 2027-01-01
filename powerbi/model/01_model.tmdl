@@ -1,0 +1,145 @@
+createOrReplace
+
+	table Year
+
+		column Year
+			dataType: double
+			isKey
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: [Year]
+
+		partition Year = calculated
+			mode: import
+			source = SELECTCOLUMNS(GENERATESERIES(2021, 2026), "Year", CONVERT([Value], DOUBLE))
+
+	table 'Key figures'
+
+		/// Million tonnes of CO2 equivalent, by the owner of today
+		measure 'Emissions Mt' =
+				DIVIDE(SUM(V_EMISSIONS_MONTHLY[EMISSIONS_TCO2E]), 1000000)
+			formatString: #,0.0
+
+		/// Only the part whose ownership share is in the source
+		measure 'Emissions reported Mt' =
+				DIVIDE(SUM(V_EMISSIONS_MONTHLY[EMISSIONS_REPORTED_TCO2E]), 1000000)
+			formatString: #,0.0
+
+		/// The part whose ownership share I had to assume
+		measure 'Emissions assumed Mt' =
+				DIVIDE(SUM(V_EMISSIONS_MONTHLY[EMISSIONS_ASSUMED_TCO2E]), 1000000)
+			formatString: #,0.0
+
+		/// By the owner at that time
+		measure 'Emissions Mt, owner then' =
+				CALCULATE(
+					[Emissions Mt],
+					USERELATIONSHIP(V_EMISSIONS_MONTHLY[OWNER_THEN_COMPANY_ID], V_COMPANY[COMPANY_ID])
+				)
+			formatString: #,0.0
+
+		/// Part of the emissions that belongs to a listed company
+		measure 'Listed share' =
+				DIVIDE(
+					CALCULATE([Emissions Mt], KEEPFILTERS(V_COMPANY[IS_LISTED] = TRUE())),
+					[Emissions Mt]
+				)
+			formatString: 0.0%
+
+		/// Part of the owned emissions that rests on an assumed share
+		measure 'Assumed share' =
+				DIVIDE(
+					[Emissions assumed Mt],
+					[Emissions reported Mt] + [Emissions assumed Mt]
+				)
+			formatString: 0.0%
+
+		/// Against the year before, only for full years
+		measure 'Emissions change' =
+				VAR y = SELECTEDVALUE('Year'[Year])
+				VAR last_year = CALCULATE([Emissions Mt], ALL('Year'), 'Year'[Year] = y - 1)
+				RETURN IF(y > 2021 && y < 2026, DIVIDE([Emissions Mt] - last_year, last_year))
+			formatString: +0.0%;-0.0%;0.0%
+
+		/// Tonnes per million USD of revenue. Divides the totals, so it is right for a company and for a sector
+		measure 'Carbon intensity' =
+				VAR t = FILTER(V_COMPANY_LEAGUE, NOT ISBLANK(V_COMPANY_LEAGUE[CARBON_INTENSITY]))
+				RETURN DIVIDE(
+					SUMX(t, V_COMPANY_LEAGUE[EMISSIONS_THEN_TCO2E]),
+					SUMX(t, V_COMPANY_LEAGUE[REVENUE_USD]) / 1000000
+				)
+			formatString: #,0
+
+		/// The warning that belongs to every intensity
+		measure 'Intensity note' =
+				VAR partial = COUNTROWS(FILTER(V_COMPANY_LEAGUE, V_COMPANY_LEAGUE[SCOPE_FIT] = "partial" && NOT ISBLANK(V_COMPANY_LEAGUE[CARBON_INTENSITY])))
+				VAR base = "Plants are in the USA and revenue is worldwide."
+				RETURN IF(partial > 0, base & " Some companies are partial, so their value is too low.", base)
+
+		/// Sample utilities portfolio, one year
+		measure 'Portfolio intensity' =
+				IF(HASONEVALUE('Year'[Year]), MAX(V_PORTFOLIO_COMPARISON[PORTFOLIO_INTENSITY]))
+			formatString: #,0
+
+		/// Synthetic multi-sector benchmark, one year
+		measure 'Benchmark intensity' =
+				IF(HASONEVALUE('Year'[Year]), MAX(V_PORTFOLIO_COMPARISON[BENCHMARK_INTENSITY]))
+			formatString: #,0
+
+		/// Same weights and same year on both sides
+		measure 'Difference to benchmark' =
+				IF(NOT ISBLANK([Portfolio intensity]), DIVIDE([Portfolio intensity], [Benchmark intensity]) - 1)
+			formatString: +0.0%;-0.0%;0.0%
+
+		/// How fresh the data is
+		measure 'Data status' =
+				"Climate TRACE " & MAX(V_DATA_STATUS[CLIMATE_TRACE_RELEASE])
+					& ", emissions until " & FORMAT(MAX(V_DATA_STATUS[EMISSIONS_UNTIL]), "mmmm yyyy")
+					& ", prices until " & FORMAT(MAX(V_DATA_STATUS[PRICES_UNTIL]), "d mmmm yyyy")
+
+		column Empty
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: [Empty]
+
+		partition 'Key figures' = calculated
+			mode: import
+			source = ROW("Empty", "")
+
+	relationship month_year
+		fromColumn: V_MONTH.YEAR
+		toColumn: Year.Year
+
+	relationship facility_year_year
+		fromColumn: V_FACILITY_YEAR.YEAR
+		toColumn: Year.Year
+
+	relationship company_league_year
+		fromColumn: V_COMPANY_LEAGUE.YEAR
+		toColumn: Year.Year
+
+	relationship carbon_vs_market_year
+		fromColumn: V_CARBON_VS_MARKET.EMISSIONS_YEAR
+		toColumn: Year.Year
+
+	relationship portfolio_holding_year
+		fromColumn: V_PORTFOLIO_HOLDING.YEAR
+		toColumn: Year.Year
+
+	relationship portfolio_sector_year
+		fromColumn: V_PORTFOLIO_SECTOR.YEAR
+		toColumn: Year.Year
+
+	relationship portfolio_comparison_year
+		fromColumn: V_PORTFOLIO_COMPARISON.YEAR
+		toColumn: Year.Year
+
+	relationship emissions_month
+		fromColumn: V_EMISSIONS_MONTHLY.MONTH_START
+		toColumn: V_MONTH.MONTH_START
+
+	relationship emissions_owner_then
+		isActive: false
+		fromColumn: V_EMISSIONS_MONTHLY.OWNER_THEN_COMPANY_ID
+		toColumn: V_COMPANY.COMPANY_ID
