@@ -104,7 +104,7 @@ flowchart LR
 * **Revenue meets the right plants.** For the largest deals, emissions before the purchase go to the owner of that time. Without this, Constellation would have seven times its real carbon intensity in 2025 ([ADR 0020](docs/adr/0020-owners-in-the-past.md)).
 * **No intensity where it means nothing.** Berkshire, Apple and Procter & Gamble get their emissions and no carbon intensity ([ADR 0021](docs/adr/0021-gold-metrics.md)).
 * **Snowflake adds up to gold.** Each load compares row counts, emissions, revenue and prices. A second load skips every table, and a forced one changes 0 of 773,113 rows ([ADR 0022](docs/adr/0022-serving-from-snowflake.md)).
-* **The report can't touch the data.** It signs in with its own key, reads views and is refused everywhere else.
+* **The report can't touch the data.** It signs in with its own key, reads views and is refused everywhere else. The trial account ends soon, so I kept [pictures of it](docs/snowflake/README.md).
 * **The report is code too.** The model is text, a script writes the pages, and a test checks every field ([ADR 0006](docs/adr/0006-power-bi-pbip-format.md)).
 * **Anyone can look at it.** The website is static and costs nothing to run. A test recalculates its portfolios before each publication ([ADR 0023](docs/adr/0023-public-website.md)).
 * **No passwords anywhere.** Everything talks through managed identities, and the few secrets live in Key Vault.
@@ -159,6 +159,7 @@ flowchart LR
 | `docs/adr/` | Architecture decision records |
 | `docs/data-dictionary.md` | Every silver and gold table, its key and its known gaps |
 | `docs/research-questions.md` | The answers to research questions 1 to 4 |
+| `docs/snowflake/` | Snowflake in pictures, because the trial account ends |
 | `sql/research_questions/` | The query behind each answer |
 | `sql/snowflake/` | Database, roles, reporting views and what I tried out, numbered in the order they run |
 | `infra/SETUP_LOG.md` | Every Azure resource I created, with settings, reasons and cost |
