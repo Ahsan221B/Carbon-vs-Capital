@@ -80,7 +80,10 @@ def read_owners(rows: Iterable[dict]) -> tuple[list[Owner], list[Chain]]:
 
     The source describes only the top owner of a path. The ones below it are just names, so I look
     the name up among the top owners first and give it a key of its own only when it is not there.
+
+    Silver turns placeholder names such as "unknown" into null. The path still has them.
     """
+    rows = [{**r, "owner_name": r["owner_name"] or ARROW.split(r["ownership_path"].strip())[0].strip()} for r in rows]
     rows = sorted(rows, key=lambda r: (r["source_id"], r["ownership_path"]))
     names: dict[str, Counter] = defaultdict(Counter)
     details: dict[str, dict] = {}

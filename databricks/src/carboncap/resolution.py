@@ -38,6 +38,9 @@ def resolve(
     """Run the whole matching and the attribution. Rows in, rows out."""
     owners, chains = read_owners(ownership)
     overrides = list(overrides)
+    # Only the source decides which words are common. An owner that exists just in an override must
+    # not change the score of anybody else, so its name stays out of this list.
+    corpus = [o.owner_name for o in owners]
     # An analyst can decide about an owner before it shows up in a package, or after it left
     known = {o.owner_key for o in owners}
     owners += [Owner(o["owner_entity_id"], o["owner_name"]) for o in overrides if o["owner_entity_id"] not in known]
@@ -47,7 +50,7 @@ def resolve(
         KnownName(company_of_lei[c["parent_lei"]], c["legal_name"], c["lei"], "gleif_child")
         for c in sorted(children, key=lambda c: (c["parent_lei"], c["lei"])) if c["parent_lei"] in company_of_lei
     ]
-    matcher = Matcher(companies, family, [o.owner_name for o in owners])
+    matcher = Matcher(companies, family, corpus)
     matches = match_all(owners, matcher, overrides, majority_parents(chains), sole_unknown_parents(chains))
     plants = defaultdict(set)
     for chain in chains:
