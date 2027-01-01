@@ -559,6 +559,64 @@ I needed command line access to build Phase 1 and 2. Signing in with a device co
 
 ---
 
+## 2027-01-01: Change data capture and history for Phase 3
+
+**Before switching it on** I checked what change data capture (CDC) does to the free offer. Microsoft says that the capture scan has no effect on auto pause, and that capture stops while the database is paused. The details and my measurements are in ADR 0016.
+
+**`sqldb-research`**
+
+| Setting | Value | Why |
+|---|---|---|
+| CDC | On for `company_universe`, `portfolio_holdings` and `analyst_overrides` | Every insert, update and delete is kept with its time |
+| Retention | 30 days (the default is 3) | My triggers are often stopped for weeks |
+| Net changes | Off | I want every step, not only the last one |
+| Gating role | None | Data Factory already has `db_datareader` |
+| New table | `research.analyst_overrides` | Empty until the matching in Phase 4 |
+
+**`sqldb-etl-meta`**
+
+| Item | Change |
+|---|---|
+| `etl.source_control` | New source type `sql_cdc`. The three research tables use it, and their watermark is now a log sequence number (LSN) |
+
+**Data Factory**
+
+| Item | Change |
+|---|---|
+| `pl_ingest_sql_cdc` | New child pipeline. Full copy on the first run, changes only after that |
+| `pl_ingest_master` | Calls the new child. `source_name` accepts a pattern, for example `research_%` |
+| `pl_refresh` | New parameter `source_name`, so I can refresh a few sources and still run silver |
+| `pl_ingest_sql_table` | No source uses it any more. I keep it for small tables without CDC |
+
+**Databricks**
+
+| Item | Change |
+|---|---|
+| Bronze | Three new tables that end in `_changes`. The two old full copy tables stay, but no longer grow |
+| Silver | `company_history`, `facility_ownership_history`, `analyst_override` and `change_feed_progress` |
+
+**Test:** I added a made up company called ZZ TEST to the research database, changed it and deleted it, and ran `pl_refresh` after each step. A made up holding and override went through the same steps.
+
+| Step | Changes read | `company` | `company_history` |
+|---|---|---|---|
+| Switch from full copies to CDC | full copy, 115 rows | 0 rows changed | 115 versions |
+| Insert | 1 | 1 inserted | 1 new version |
+| Three updates in one batch, the last one without a real change | 3 | 1 updated | 2 new versions, 1 closed |
+| Delete | 1 | 1 deleted | 1 closed |
+| Rerun without changes | 0, nothing copied | 0 rows changed | 0 rows changed |
+| LSN older than the retention | full copy, 115 rows | 0 rows changed | 0 rows changed |
+| Copy that fails on purpose | none | not run | not run. The LSN stayed where it was, and the next run repaired it |
+
+The test rows are gone from the research database and from the current tables. The three closed versions of ZZ TEST stay in the history with company number 116 as proof, and so do its change rows in bronze. That number will not be used again.
+
+**Build identity:** `sp-carboncap-build` got a new certificate for this phase, valid until 7 January 2027. I destroyed its private key when the work was done.
+
+**Estimated cost:** under $3 for the whole phase. That covers 43 pipeline runs with 20 copies, and about one hour of serverless compute. The real bill appears in Cost Management a day or two later. CDC itself is free, and a daily refresh is now cheaper, because a table without changes is no longer copied.
+
+> The Azure API still reports an auto pause delay of 60 minutes for both databases, but `sqldb-research` paused 16 minutes after its last query. The notes from November assume an hour, so they overestimate how much of the allowance a run uses.
+
+---
+
 ## Known limitations (development environment)
 
 - LRS only. Bronze contains data that can't be recreated later (CDC history, daily price snapshots); production would use ZRS or GZRS.
@@ -574,6 +632,7 @@ I needed command line access to build Phase 1 and 2. Signing in with a device co
 - Classic VM sizes are restricted for this subscription in East US 2; development runs on serverless until lifted (ADR 0008 update).
 - The cluster policy is a guardrail against mistakes; a workspace admin can still create clusters outside it.
 - Azure SQL uses a public endpoint with "Allow Azure services" switched on, so ADF's shared integration runtime can reach it; Entra only authentication is the gate. Production would use a private endpoint.
+- CDC history older than 30 days is gone from the source, and a new column in a source table needs a second capture instance (ADR 0016).
 - There is no failure alert yet. It needs the `Microsoft.Insights` resource provider, which has to be registered once by the subscription owner.
 - The free Azure SQL database keeps 7 days of point in time restore on locally redundant backup storage, with no long term retention.
 
