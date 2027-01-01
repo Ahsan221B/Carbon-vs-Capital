@@ -372,6 +372,30 @@ def lei_rules() -> list[Rule]:
     ]
 
 
+CHILD_DOC = T.StructType([T.StructField("parent_lei", T.StringType()), *LEI_DOC.fields])
+
+
+def lei_child(bronze: DataFrame) -> DataFrame:
+    """One row per legal entity that a company consolidates. Each landed file is complete, so the newest one counts."""
+    rows = json_objects(newest_batch(bronze), CHILD_DOC).select("doc.parent_lei", F.explode("doc.data").alias("d"), "_batch_id", "_source_file", "_ingested_at")
+    entity = "d.attributes.entity"
+    typed = rows.select(
+        F.col("d.id").alias("lei"), "parent_lei", F.col(f"{entity}.legalName.name").alias("legal_name"),
+        F.col(f"{entity}.legalAddress.country").alias("legal_country"), F.col(f"{entity}.status").alias("entity_status"),
+        "_batch_id", "_source_file", "_ingested_at",
+    )
+    return latest_per_key(typed, ["lei", "parent_lei"], ["_ingested_at"])
+
+
+def child_rules() -> list[Rule]:
+    return [
+        Rule("lei_is_valid", F.col("lei").rlike(LEI_PATTERN)),
+        Rule("parent_lei_is_valid", F.col("parent_lei").rlike(LEI_PATTERN)),
+        Rule("name_present", F.col("legal_name").isNotNull()),
+        Rule("entity_is_active", F.col("entity_status") == "ACTIVE", "warn"),
+    ]
+
+
 FIGI = T.StructType([T.StructField("data", T.ArrayType(T.StructType([
     T.StructField(n, T.StringType()) for n in
     ("figi", "compositeFIGI", "shareClassFIGI", "ticker", "name", "exchCode", "securityType", "marketSector")

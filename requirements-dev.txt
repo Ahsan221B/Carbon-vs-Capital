@@ -3,3 +3,4 @@ delta-spark==3.2.1
 pandas>=2.2,<3
 pyarrow
 pytest
+rapidfuzz==4.0.1

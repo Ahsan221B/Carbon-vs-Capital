@@ -116,7 +116,7 @@ if has("research_analyst_overrides_changes"):
 # COMMAND ----------
 
 # SEC, identifiers and prices. A response I can't parse must stop the job, not turn into missing rows.
-for name, schema in [("sec_company_tickers", s.TICKERS), ("sec_frames", s.FRAME), ("gleif_lei_records", s.LEI_DOC)]:
+for name, schema in [("sec_company_tickers", s.TICKERS), ("sec_frames", s.FRAME), ("gleif_lei_records", s.LEI_DOC), ("gleif_children", s.CHILD_DOC)]:
     if has(name):
         broken = s.unparsed_lines(bronze(name), schema)
         assert broken == 0, f"{broken} responses in bronze.{name} have no data block"
@@ -128,6 +128,8 @@ if has("sec_frames"):
     publish(s.company_financials_annual(silver("company_fact")), "company_financials_annual", ["cik", "fiscal_year"], s.financials_rules())
 if has("gleif_lei_records"):
     publish(s.lei_entity(bronze("gleif_lei_records")), "lei_entity", ["lei"], s.lei_rules())
+if has("gleif_children"):
+    publish(s.lei_child(bronze("gleif_children")), "lei_child", ["lei", "parent_lei"], s.child_rules(), delete_missing=True)
 if has("openfigi_mapping"):
     publish(s.security_identifier(bronze("openfigi_mapping")), "security_identifier", ["ticker"], s.identifier_rules())
 if has("price_daily"):

@@ -1,0 +1,275 @@
+owner_key,owner_name,ticker,method,score,tier,status,matched_name,matcher_version
+E100000000125,Ontario Municipal Employees Retirement Systems,GE,fuzzy_name,0.4126,low,rejected,GE POWER SYSTEMS GMBH,1.0
+E100000000718,Grupo México SAB de CV,GE,fuzzy_name,0.7751,medium,review,"GE Mexico, S.A. de C.V.",1.0
+E100000000741,LyondellBasell Industries NV,LYB,lei,1.0,high,accepted,LyondellBasell Industries NV,1.0
+E100000001131,Access Industries Inc,BRK-B,fuzzy_name,0.5356,low,rejected,Centra Industries Inc.,1.0
+E100000001134,Alliance Energy Group LLC,ARLP,fuzzy_name,0.6179,low,rejected,"Alliance Coal, LLC",1.0
+E100000001145,Argo Infrastructure Partners LP,SRE,fuzzy_name,0.6559,low,rejected,"SEMPRA INFRASTRUCTURE PARTNERS, LP",1.0
+E100000001184,Clearway Energy Group LLC,CWEN,fuzzy_name,0.8882,medium,review,Clearway Energy Inc,1.0
+E100000001195,Dupont Inc,DD,lei,1.0,high,accepted,Dupont Inc,1.0
+E100000001226,Global Infrastructure Partners LP,SRE,fuzzy_name,0.6363,low,rejected,"SEMPRA INFRASTRUCTURE PARTNERS, LP",1.0
+E100000001269,OGE Energy Corp,OGE,lei,1.0,high,accepted,OGE Energy Corp,1.0
+E100000001271,Olin Corp,OLN,lei,1.0,high,accepted,Olin Corp,1.0
+E100000001276,PG&E Corp,PCG,lei,1.0,high,accepted,PG&E Corp,1.0
+E100000001306,The Dow Chemical Company,DOW,gleif_parent_lei,0.98,high,accepted,THE DOW CHEMICAL COMPANY,1.0
+E100000001324,WEC Energy Group Inc,WEC,lei,1.0,high,accepted,WEC Energy Group Inc,1.0
+E100000001476,Enery Holdings LLC,,no_candidate,0.0,low,rejected,,1.0
+E100000002320,South Texas Electric Cooperative Inc,NRG,fuzzy_name,0.6072,low,rejected,CONSTELLATION SOUTH TEXAS LLC,1.0
+E100000002325,Southwestern Electric Cooperative Inc,AEP,fuzzy_name,0.7792,medium,review,SOUTHWESTERN ELECTRIC POWER COMPANY,1.0
+E100000002433,Alterna Springerville LLC,,no_candidate,0.0,low,rejected,,1.0
+E100000003430,Kinder Morgan Production Company LP,KMI,fuzzy_name,0.8506,medium,review,Kinder Morgan Inc,1.0
+E100000131246,Alpha Metallurgical Resources Inc,AMR,lei,1.0,high,accepted,Alpha Metallurgical Resources Inc,1.0
+E100000131722,JAZ Ventures LP,RTX,fuzzy_name,0.5792,low,rejected,"RTX VENTURES, LLC",1.0
+E100000132256,Susquehanna Coal Co,,no_candidate,0.0,low,rejected,,1.0
+E100000132309,True Energy Fuels LLC,UUUU,fuzzy_name,0.8101,medium,review,Energy Fuels Inc,1.0
+E100000132404,Clearwater Paper Corp,CLW,lei,1.0,high,accepted,Clearwater Paper Corp,1.0
+E100000132445,Northern Virginia Electric Cooperative Corp,BRK-B,fuzzy_name,0.7822,medium,review,NORTHERN ELECTRIC PLC,1.0
+E100000132450,Packaging Corporation of America,PKG,lei,1.0,high,accepted,Packaging Corporation of America,1.0
+E100000139131,General Electric Aircraft Engines,GE,fuzzy_name,0.769,medium,review,General Electric Co,1.0
+E100000139555,Southern Indiana Gas & Elec Co,SO,fuzzy_name,0.789,medium,review,Southern Company Gas,1.0
+E100000186361,New England Power Co,BRK-B,fuzzy_name,0.6213,low,rejected,New England Asset Management Limited,1.0
+E100001000402,Peabody Energy Corp,BTU,lei,1.0,high,accepted,Peabody Energy Corp,1.0
+E100001001053,FirstEnergy Corp,FE,lei,1.0,high,accepted,FirstEnergy Corp,1.0
+E100001001064,Schuylkill Energy Resources Inc,,no_candidate,0.0,low,rejected,,1.0
+E100001001233,City Point Energy Center LLC,RTX,fuzzy_name,0.4467,low,rejected,Mulberry Point Limited,1.0
+E100001001258,Columbus Southern Power Co,SO,fuzzy_name,0.7911,medium,review,SOUTHERN POWER COMPANY,1.0
+E100001001284,Eldridge City Utilities,RTX,fuzzy_name,0.6324,low,rejected,ELDRIDGE HOLDINGS LLC,1.0
+E100001010138,American Consolidated Natural Resources Inc,CNR,fuzzy_name,0.6099,low,rejected,Core Natural Resources Inc,1.0
+E100001010181,Nucor Corp,NUE,lei,1.0,high,accepted,Nucor Corp,1.0
+E100001010293,Eagle Specialty Materials LLC,EXP,fuzzy_name,0.8503,medium,review,Eagle Materials Inc,1.0
+E100001011003,Caterpillar Inc,CAT,lei,1.0,high,accepted,Caterpillar Inc,1.0
+E100001011059,Green Fuels Energy LLC,UUUU,fuzzy_name,0.824,medium,review,Energy Fuels Inc,1.0
+E100001011247,ConocoPhillips Corp,COP,lei,1.0,high,accepted,ConocoPhillips Corp,1.0
+E100001011621,Rosebud Energy Corp,,no_candidate,0.0,low,rejected,,1.0
+E100001011724,PDV Holding Inc,,no_candidate,0.0,low,rejected,,1.0
+E100001011976,NextEra Energy Maine LLC,NEE,fuzzy_name,0.8475,medium,review,NextEra Energy Inc,1.0
+E100001014140,Ares Partners Holdco LLC,VLO,fuzzy_name,0.4431,low,rejected,VALERO HOLDCO UK LTD,1.0
+E100001014314,Bank of Montreal,HE,fuzzy_name,0.3068,low,rejected,"AMERICAN SAVINGS BANK, NATIONAL ASSOCIATION",1.0
+E100001014689,Enterprise Products Co,EPD,fuzzy_name,0.8209,medium,review,Enterprise Products Partners LP,1.0
+E100001014737,Igneo Infrastructure Partners,SRE,fuzzy_name,0.6272,low,rejected,"SEMPRA INFRASTRUCTURE PARTNERS, LP",1.0
+E100001016124,Nebula II Holdings,CMS,fuzzy_name,0.5098,low,rejected,"HL Solar Holdings II, LLC",1.0
+E100001016145,Inoue Fudosan YK,,no_candidate,0.0,low,rejected,,1.0
+E100001016673,Riverview Power LLC,,no_candidate,0.0,low,rejected,,1.0
+E100002000074,KAMO Electric Cooperative Inc,,no_candidate,0.0,low,rejected,,1.0
+E100002001046,The Walt Disney Co,DIS,lei,1.0,high,accepted,The Walt Disney Co,1.0
+E100002004569,Korea Development Bank Co,PFE,fuzzy_name,0.571,low,rejected,PFIZER DEVELOPMENT B.V.,1.0
+E100002005719,Cemex Operaciones México SA de CV,ADM,fuzzy_name,0.6561,low,rejected,ADM MEXICO SA DE CV,1.0
+E100002006532,GCC SAB de CV,SON,fuzzy_name,0.6238,low,rejected,SONOCO SA DE CV,1.0
+E100002007016,American Hydro Power Co,AEP,fuzzy_name,0.6862,low,rejected,American Electric Power Company Inc,1.0
+E100002007205,Martin Marietta Materials Inc,MLM,lei,1.0,high,accepted,Martin Marietta Materials Inc,1.0
+E100002008407,American Crystal Sugar Co,AEP,fuzzy_name,0.5089,low,rejected,American Electric Power Company Inc,1.0
+E100002008422,Black Hills Wyoming LLC,HZN,gleif_parent_lei,0.98,high,accepted,"Black Hills Wyoming, LLC",1.0
+E100002008472,Buckeye Florida LP,DUK,fuzzy_name,0.5337,low,rejected,"DUKE ENERGY FLORIDA, LLC",1.0
+E100002008474,Burney Forest Products,,no_candidate,0.0,low,rejected,,1.0
+E100002008483,Caterpillar Financial Services Corp,CAT,gleif_parent_lei,0.98,high,accepted,CATERPILLAR FINANCIAL SERVICES CORPORATION,1.0
+E100002008488,Chevron Oronite Co LLC,CVX,fuzzy_name,0.7833,medium,review,Chevron Corp,1.0
+E100002008490,Citrus World Inc,AA,fuzzy_name,0.4294,low,rejected,ALCOA WORLD ALUMINA LLC,1.0
+E100002008521,Connecticut Jet Power LLC,ES,fuzzy_name,0.7027,low,rejected,CONNECTICUT LIGHT AND POWER COMPANY THE,1.0
+E100002008523,Cordova Electric Cooperative Inc,BRK-B,fuzzy_name,0.6397,low,rejected,CORDOVA ENERGY COMPANY LLC,1.0
+E100002008524,Cornell University,,no_candidate,0.0,low,rejected,,1.0
+E100002008556,Easton Utilities Commission,,no_candidate,0.0,low,rejected,,1.0
+E100002008560,NRG Energy Center Phoenix LLC,NRG,fuzzy_name,0.756,medium,review,NRG Energy Inc,1.0
+E100002008576,Generate ER NG LLC,,no_candidate,0.0,low,rejected,,1.0
+E100002008586,The Goodyear Tire & Rubber Co,GT,lei,1.0,high,accepted,The Goodyear Tire & Rubber Co,1.0
+E100002008808,Mosaic Phosphates Co,MOS,fuzzy_name,0.7563,medium,review,Mosaic Co,1.0
+E100002008853,NextEra Energy Point Beach LLC,NEE,fuzzy_name,0.7945,medium,review,NextEra Energy Inc,1.0
+E100002008863,Northwestern Wisconsin Electric Co,WEC,fuzzy_name,0.7316,low,rejected,WISCONSIN ELECTRIC POWER COMPANY,1.0
+E100002008895,Western Power and Steam II LLC,GE,fuzzy_name,0.6503,low,rejected,"GE STEAM POWER, INC.",1.0
+E100002008902,Pfizer Inc,PFE,lei,1.0,high,accepted,Pfizer Inc,1.0
+E100002008923,Public Service Commission of Yazoo City,XEL,fuzzy_name,0.6386,low,rejected,PUBLIC SERVICE COMPANY OF COLORADO,1.0
+E100002008954,Raytheon Technologies,RTX,lei,1.0,high,accepted,Raytheon Technologies,1.0
+E100002008957,Union Carbide Corp,AEE,fuzzy_name,0.6192,low,rejected,UNION ELECTRIC COMPANY,1.0
+E100002008980,Torrance Refining Co LLC,PBF,gleif_parent_lei,0.98,high,accepted,TORRANCE REFINING COMPANY LLC,1.0
+E100002009016,Sunshine Gas Producers LLC,DTE,fuzzy_name,0.6498,low,rejected,"Westside Gas Producers, L.L.C.",1.0
+E100002009022,Sonoco Products Co,SON,lei,1.0,high,accepted,Sonoco Products Co,1.0
+E100002009422,Bluegrass Natural Resources LLC,CNR,fuzzy_name,0.6445,low,rejected,Core Natural Resources Inc,1.0
+E100002011192,Westlake Petrochemicals Corp,WLK,gleif_parent_name,0.95,high,accepted,WESTLAKE PETROCHEMICALS LLC,1.0
+E100002011725,Alcoa Fuels Inc,AA,fuzzy_name,0.7952,medium,review,Alcoa Corp,1.0
+E100002011871,Landmark Mining Company Inc,,no_candidate,0.0,low,rejected,,1.0
+E100002013837,Calumet Specialty Products Partners LP,BRK-B,fuzzy_name,0.6207,low,rejected,"PCC Specialty Products, Inc.",1.0
+E100002015131,JP Morgan International Finance Ltd,MRK,fuzzy_name,0.6442,low,rejected,MSD INTERNATIONAL FINANCE B.V.,1.0
+E100002015631,Chevron Power Holdings Inc,CVX,fuzzy_name,0.7812,medium,review,Chevron Corp,1.0
+E100002015935,Waterside Power LLC,,no_candidate,0.0,low,rejected,,1.0
+E100002016834,HKW Private Foundation,,no_candidate,0.0,low,rejected,,1.0
+E100002016954,Enpower Corp,,no_candidate,0.0,low,rejected,,1.0
+E100002017101,Northern Farms LLC,BRK-B,fuzzy_name,0.6044,low,rejected,NORTHERN ELECTRIC PLC,1.0
+E100002017142,Schmidbauer Lumber Inc,,no_candidate,0.0,low,rejected,,1.0
+E100002018114,Koch Fertilizer LLC,MOS,fuzzy_name,0.6331,low,rejected,"MOSAIC FERTILIZER, LLC",1.0
+E100002022083,DGA Thailand BV,LYB,fuzzy_name,0.5165,low,rejected,Basell (Thailand) Holdings B.V.,1.0
+E100002022195,Grace Partners of DuPage LP,,no_candidate,0.0,low,rejected,,1.0
+E100002022738,Eagle Horizon Resources LLC,EXP,fuzzy_name,0.4708,low,rejected,Eagle Materials Inc,1.0
+E100002024336,Osaka Gas Three Rivers LLC,,no_candidate,0.0,low,rejected,,1.0
+E100002024416,Luminant Power Generation Inc,VST,fuzzy_name,0.9155,high,accepted,LUMINANT GENERATION COMPANY LLC,1.0
+E100002024418,Luminant Power LLC,VST,fuzzy_name,0.6995,low,rejected,LUMINANT ENERGY COMPANY LLC,1.0
+E100002024423,Vistra Asset Co LLC,VST,fuzzy_name,0.8184,medium,review,Vistra Corp,1.0
+E100002024424,Entergy Utility Holding Co LLC,ETR,fuzzy_name,0.7307,low,rejected,Entergy Corp,1.0
+E100002024453,Indeck-Yerkes Cogeneration Corp,EMN,fuzzy_name,0.5054,low,rejected,EASTMAN COGENERATION L.P.,1.0
+E100002024456,Gulf Energy USA LLC,GE,fuzzy_name,0.6939,low,rejected,"GE ENERGY (USA), LLC",1.0
+N027994FD9227BFD,SJRR Power,,no_candidate,0.0,low,rejected,,1.0
+N04EDAFF7882A82B,Coteau Properties Co,NC,ownership_chain,0.93,high,accepted,Nacco Industries Inc,1.0
+N0654BE4BE80A41C,Indiana Michigan Power Co,AEP,gleif_parent_name,0.95,high,accepted,INDIANA MICHIGAN POWER COMPANY,1.0
+N0709599452FFE7D,4C Acquisition LLC,PNW,ownership_chain,0.93,high,accepted,Pinnacle West Capital Corp,1.0
+N0729633594B6BD7,Southern Illinois Power Cooperative Inc,SO,fuzzy_name,0.7739,medium,review,SOUTHERN POWER COMPANY,1.0
+N080B24C7131DBFB,Lotus Infrastructure Management Inc,SRE,fuzzy_name,0.4728,low,rejected,"SEMPRA INFRASTRUCTURE PARTNERS, LP",1.0
+N0AF697CC59D395F,Siemens Financial Services Inc,DOW,fuzzy_name,0.6628,low,rejected,DOW FINANCIAL SERVICES INC.,1.0
+N0D01BDDFC7F90C5,Arlington Valley LLC,HZN,fuzzy_name,0.4464,low,rejected,"FOUNTAIN VALLEY POWER, L.L.C.",1.0
+N0E6BDA006665AF9,Conemaugh Power LLC,NRG,ownership_chain_unknown_share,0.8,medium,review,NRG Energy Inc,1.0
+N0FD57B695D21C73,Peabody Caballo Mining LLC,BTU,ownership_chain,0.93,high,accepted,Peabody Energy Corp,1.0
+N10CA9F0D3D49A0D,Calpine Mid-Atlantic Generation LLC,CEG,fuzzy_name,0.7331,low,rejected,"CALPINE GENERATING COMPANY, LLC",1.0
+N13362590947ADD6,Rio Bravo Rocklin,BRK-B,fuzzy_name,0.6572,low,rejected,"RIO BRAVO WINDPOWER, LLC",1.0
+N13BD6B31CC9E86B,Arizona Public Service Co,PNW,gleif_parent_name,0.95,high,accepted,ARIZONA PUBLIC SERVICE COMPANY,1.0
+N16257D160685744,Luminant Generation Company LLC,VST,gleif_parent_name,0.95,high,accepted,LUMINANT GENERATION COMPANY LLC,1.0
+N1CF97E1341A032C,Elk Run Coal Co LLC,AMR,ownership_chain_unknown_share,0.8,medium,review,Alpha Metallurgical Resources Inc,1.0
+N1E4ECFA854C1895,Domtar Paper Company LLC,IP,fuzzy_name,0.5157,low,rejected,International Paper Co,1.0
+N1EE9DB2FEA30E7C,Brandon Shores LLC,TLN,ownership_chain_unknown_share,0.8,medium,review,Talen Energy Corp,1.0
+N1F8A45FC9B22336,Mingo Logan Coal LLC,CNR,ownership_chain_unknown_share,0.8,medium,review,Core Natural Resources Inc,1.0
+N20CB8586A6755B4,Hallador Power Company LLC,HNRG,gleif_parent_name,0.95,high,accepted,"HALLADOR POWER COMPANY, LLC",1.0
+N2389AF60215EA96,Talen Texas LLC,TLN,ownership_chain,0.93,high,accepted,Talen Energy Corp,1.0
+N23AC079012983B5,Pacific Minerals Inc,BRK-B,ownership_chain,0.93,high,accepted,PacifiCorp,1.0
+N24F86D291CE4246,Evergy Kansas Central Inc,EVRG,gleif_parent_name,0.95,high,accepted,"EVERGY KANSAS CENTRAL, INC.",1.0
+N26C54162C6286DB,Shady Hills Power Co LLC,GE,ownership_chain,0.93,high,accepted,General Electric Co,1.0
+N26ED9C290D5CB8C,Hopkins County Coal LLC,ARLP,ownership_chain_unknown_share,0.8,medium,review,Alliance Coal LLC,1.0
+N282C3EDBD45B754,Public Service Company of New Mexico,TXNM,ownership_chain,0.93,high,accepted,PNM Resources Inc,1.0
+N28C68214A06A9AE,Exxon Mobil Production Co,XOM,fuzzy_name,0.8528,medium,review,Exxon Mobil Corp,1.0
+N295C72E11A26880,Cumberland Coal Resources LP,AMR,ownership_chain_unknown_share,0.8,medium,review,Alpha Metallurgical Resources Inc,1.0
+N29CD259BBD50EC2,International Paper Uk Holdings Ltd,IP,fuzzy_name,0.8331,medium,review,International Paper Co,1.0
+N2B398FF209E913C,Revloc Reclamation Service Inc,BW,ownership_chain_unknown_share,0.8,medium,review,Babcock & Wilcox Enterprises Inc,1.0
+N2B62A6C591BF9D5,South Carolina Generating Company Inc,D,gleif_parent_name,0.95,high,accepted,"SOUTH CAROLINA GENERATING COMPANY, INC.",1.0
+N2F5F53404D4FA17,Montour LLC,TLN,ownership_chain,0.93,high,accepted,Talen Energy Corp,1.0
+N2FF7C30181FB370,Lakeside Syracuse LLC,VST,ownership_chain,0.93,high,accepted,Vistra Corp,1.0
+N312DDC3669207F1,Demery Resources Co LLC,NC,ownership_chain_unknown_share,0.8,medium,review,North American Coal Corp,1.0
+N32C6B471E5CED69,Nucor Steel Tuscaloosa Inc,NUE,ownership_chain,0.93,high,accepted,Nucor Corp,1.0
+N3415146D8A96068,MidAmerican Energy Co,BRK-B,gleif_parent_name,0.95,high,accepted,MIDAMERICAN ENERGY COMPANY,1.0
+N345F5ADCBC9DA38,Hunter Ridge LLC,CNR,ownership_chain,0.93,high,accepted,Core Natural Resources Inc,1.0
+N34A2288BC9A89DA,Kingston Mining Inc,AMR,ownership_chain_unknown_share,0.8,medium,review,Alpha Metallurgical Resources Inc,1.0
+N350D1F15D28E9F1,Calpine New Jersey Generation LLC,CEG,fuzzy_name,0.7539,medium,review,"CALPINE GENERATING COMPANY, LLC",1.0
+N352B80AD2FC93C2,Illinois Power Generating Co,VST,ownership_chain,0.93,high,accepted,Vistra Corp,1.0
+N37022167D2C302F,THUMS Long Beach Company Inc,CRC,ownership_chain_unknown_share,0.8,medium,review,California Resources Corp,1.0
+N3A21234C8A562F5,Calpine Eastern Corp,CEG,fuzzy_name,0.6139,low,rejected,"CALPINE GENERATING COMPANY, LLC",1.0
+N3A508EE4C5599E9,Oakland Power Company LLC,VST,ownership_chain_unknown_share,0.8,medium,review,Vistra Corp,1.0
+N3DE18B82211E293,Ohio Valley Electric Corp,AEP,ownership_chain,0.93,high,accepted,American Electric Power Company Inc,1.0
+N3F974F0C8F1F8FD,Manchester Street LLC,VST,ownership_chain_unknown_share,0.8,medium,review,Vistra Corp,1.0
+N4104A9DED7C94F0,Northern Indiana Public Service Company LLC,NI,gleif_parent_name,0.95,high,accepted,NORTHERN INDIANA PUBLIC SERVICE COMPANY LLC,1.0
+N411ED01B4E4FC4F,Luminant Holding Company LLC,VST,ownership_chain_unknown_share,0.8,medium,review,Vistra Corp,1.0
+N42635AEE0478ADE,Peabody Southeast Mining LLC,BTU,ownership_chain,0.93,high,accepted,Peabody Energy Corp,1.0
+N457D8ACA888EA5F,Georgia-Pacific Toledo LLC,SO,fuzzy_name,0.6056,low,rejected,GEORGIA POWER COMPANY,1.0
+N4898C3B72FA40BD,WestRock Southeast LLC,SW,ownership_chain_unknown_share,0.8,medium,review,Smurfit Westrock PLC,1.0
+N49DA29465706576,BHER Power Resources Inc,BRK-B,gleif_parent_name,0.95,high,accepted,"BHER POWER RESOURCES, INC.",1.0
+N49F60205AFB9A84,Central Florida Tourism Oversight District,DIS,ownership_chain_unknown_share,0.8,medium,review,The Walt Disney Co,1.0
+N4A3B29B761F2660,Gregory Power Holdings LLC,LNG,ownership_chain_unknown_share,0.8,medium,review,Cheniere Energy Inc,1.0
+N4CA70F95043351F,Engie North America Inc,SLVM,fuzzy_name,0.6121,low,rejected,"SYLVAMO NORTH AMERICA, LLC",1.0
+N4FBD296FDF462BA,Constellation Mystic Power LLC,CEG,ownership_chain,0.93,high,accepted,Constellation Energy Generation LLC,1.0
+N50A78EB55C9B85D,Tunnel Ridge LLC,ARLP,ownership_chain,0.93,high,accepted,Alliance Coal LLC,1.0
+N520C377C459A390,Corpus Christi Cogeneration LLC,LNG,fuzzy_name,0.67,low,rejected,"CORPUS CHRISTI LIQUEFACTION, LLC",1.0
+N5225DA871E5A6DD,Peabody Midwest Mining LLC,BTU,ownership_chain,0.93,high,accepted,Peabody Energy Corp,1.0
+N55C23176EEDE9AE,Desert Star Energy Center,SRE,ownership_chain_unknown_share,0.8,medium,review,San Diego Gas & Electric Co,1.0
+N56B6339C40A7518,Deseret Generation and Transmission Cooperative,AEP,fuzzy_name,0.5227,low,rejected,"AEP TRANSMISSION COMPANY, LLC",1.0
+N57C714CD26E5D26,Nevada Power Co,BRK-B,ownership_chain,0.93,high,accepted,Berkshire Hathaway Inc,1.0
+N58E54E16D9A245B,AEP Generation Resources,AEP,ownership_chain,0.93,high,accepted,American Electric Power Company Inc,1.0
+N58FEF9ACAB4D391,MC Project Company LLC,TLN,ownership_chain_unknown_share,0.8,medium,review,Talen Energy Corp,1.0
+N5965599D7C7349E,DTE Electric Co,DTE,gleif_parent_name,0.95,high,accepted,DTE Electric Company,1.0
+N59966B073ECA9F9,Indiana-Kentucky Electric Corp,AEP,ownership_chain,0.93,high,accepted,American Electric Power Company Inc,1.0
+N59CA4D3BBF2832A,American Municipal Power Inc,AEP,fuzzy_name,0.6893,low,rejected,American Electric Power Company Inc,1.0
+N5CDA95AD837C4A2,Nucor Steel Memphis Inc,NUE,ownership_chain,0.93,high,accepted,Nucor Corp,1.0
+N5E75BEDA7AC0AC9,Constellation Nuclear LLC,CEG,ownership_chain_unknown_share,0.8,medium,review,Constellation Energy Corp,1.0
+N5FA3F3B9BDD995F,NRG Chalk Point CT LLC,NRG,ownership_chain,0.93,high,accepted,NRG Energy Inc,1.0
+N607721F40B59604,CMS Generation Filer City Inc,CMS,ownership_chain,0.93,high,accepted,CMS Energy Corp,1.0
+N61336A5C95C152E,Northern Star Generation LLC,BRK-B,fuzzy_name,0.5796,low,rejected,NORTHERN ELECTRIC PLC,1.0
+N61F4D30784B601E,EAM Nelson Holding LLC,ETR,ownership_chain_unknown_share,0.8,medium,review,Entergy Corp,1.0
+N63C9B1C169DB567,Hays Energy LLC,VST,ownership_chain,0.93,high,accepted,Vistra Corp,1.0
+N6582FDCF09ED655,Lotus Infrastructure Partners LP,SRE,fuzzy_name,0.6469,low,rejected,"SEMPRA INFRASTRUCTURE PARTNERS, LP",1.0
+N66412CB3CEC73CB,Handsome Lake Energy LLC,CEG,gleif_parent_name,0.95,high,accepted,"HANDSOME LAKE ENERGY, LLC",1.0
+N668DD713FF39E94,Mountain Cement Company LLC,EXP,ownership_chain_unknown_share,0.8,medium,review,Eagle Materials Inc,1.0
+N6C631AEF748564E,EnLink Midstream LLC,OKE,ownership_chain,0.93,high,accepted,ONEOK Inc,1.0
+N6C851AE9C877E6D,Generation Bridge II Connecticut LLC,PEG,ownership_chain,0.93,high,accepted,Public Service Enterprise Group Inc,1.0
+N6DBAF1A18DBDFB5,Carlsbad Energy Center LLC,CWEN,ownership_chain,0.93,high,accepted,Clearway Energy Inc,1.0
+N6F34F4EA3D044C3,Bridger Coal Co,BRK-B,ownership_chain,0.93,high,accepted,PacifiCorp,1.0
+N712EBC2E9F08718,Fayette Power Company LLC,VST,ownership_chain_unknown_share,0.8,medium,review,Vistra Corp,1.0
+N721F94A06B6B74A,CMS Generation Michigan Power LLC,CMS,ownership_chain,0.93,high,accepted,CMS Energy Corp,1.0
+N73A8EB84A6996FF,Tampa Electric Co,MOS,fuzzy_name,0.5302,low,rejected,"TAMPA PORT SERVICES, LLC",1.0
+N77847BDA9271002,Nicholas Contura LLC,AMR,ownership_chain,0.93,high,accepted,Alpha Metallurgical Resources Inc,1.0
+N78FB78AE89C0880,Interstate Paper LLC,LNT,fuzzy_name,0.6195,low,rejected,INTERSTATE POWER AND LIGHT COMPANY,1.0
+N79F40963E3B39AF,Talen Montana LLC,PPL,ownership_chain_unknown_share,0.8,medium,review,PPL Corp,1.0
+N7AF6541EC60C35A,The Premcor Refining Group Inc,VLO,ownership_chain_unknown_share,0.8,medium,review,Valero Energy Corp,1.0
+N7B461D30E1B6B5F,Duke Energy Ohio Inc,DUK,gleif_parent_name,0.95,high,accepted,"DUKE ENERGY OHIO, INC.",1.0
+N7B9C6155495A4F8,Wallingford Energy LLC,,no_candidate,0.0,low,rejected,,1.0
+N80E72AAE6545B92,Gibson County Coal LLC,ARLP,ownership_chain,0.93,high,accepted,Alliance Coal LLC,1.0
+N81930E1336E818E,Warrior Met Coal Mining LLC,HCC,fuzzy_name,0.9144,high,accepted,Warrior Met Coal Inc,1.0
+N8254E7B5B8E16B7,BHE Geothermal LLC,BRK-B,ownership_chain_unknown_share,0.8,medium,review,BHE Renewables LLC,1.0
+N8422F48839F6CE4,Procter & Gamble Paper Products Co,PG,fuzzy_name,0.8171,medium,review,The Procter & Gamble Co,1.0
+N86724DE06ADFFD4,Tenaska Alabama Partners LP,SO,fuzzy_name,0.6084,low,rejected,Alabama Power Company,1.0
+N8821150FBB52AD8,FirstEnergy Generation Corp,FE,fuzzy_name,0.8406,medium,review,FirstEnergy Corp,1.0
+N88D1F64845935E0,ExxonMobil Oil Corp,XOM,gleif_parent_name,0.95,high,accepted,EXXONMOBIL OIL CORPORATION,1.0
+N8A3716E17354A7E,Black Castle Mining Co LLC,AMR,ownership_chain_unknown_share,0.8,medium,review,Alpha Metallurgical Resources Inc,1.0
+N8AFC8397FFBBAAD,NRG Power Midwest LP,NRG,fuzzy_name,0.624,low,rejected,NRG TEXAS POWER LLC,1.0
+N943700EE6AACA3E,Vienna Power LLC,NRG,ownership_chain_unknown_share,0.8,medium,review,NRG Energy Inc,1.0
+N9842AA7524B1892,Tesoro Refining & Marketing Company LLC,MPC,gleif_parent_name,0.95,high,accepted,TESORO REFINING & MARKETING COMPANY LLC,1.0
+N988FB7A243F27E9,Delaware City Refining Co LLC,PBF,gleif_parent_name,0.95,high,accepted,DELAWARE CITY REFINING COMPANY LLC,1.0
+N995BCE34B8100A8,Monongahela Power Co,FE,ownership_chain_unknown_share,0.8,medium,review,FirstEnergy Corp,1.0
+N9A5FA35CEAA5514,North American Coal Corp,NC,ownership_chain,0.93,high,accepted,Nacco Industries Inc,1.0
+N9D9E458B4C928DD,Heritage Coal & Natural Resources LLC,CNR,fuzzy_name,0.6437,low,rejected,Core Natural Resources Inc,1.0
+NA29DA2A16290564,Ascend Performance Materials Operations LLC,DOW,fuzzy_name,0.6399,low,rejected,PERFORMANCE MATERIALS NETHERLANDS B.V.,1.0
+NA64FE1D0A6FD171,Mamoura Diversified Global Holding PJSC,MOS,fuzzy_name,0.526,low,rejected,MOSAIC GLOBAL HOLDINGS INC.,1.0
+NA68DBA2D036E0A1,Constellation Energy Generation LLC,CEG,gleif_parent_name,0.95,high,accepted,"Constellation Energy Generation, LLC",1.0
+NA71B54A8FC0C554,Idaho Power Co,IDA,gleif_parent_name,0.95,high,accepted,IDAHO POWER COMPANY,1.0
+NA810084B71B6BBF,Otter Tail Power Co,OTTR,ownership_chain,0.93,high,accepted,Otter Tail Corp,1.0
+NA9B0ED9F98B2B90,River View Coal LLC,ARLP,ownership_chain,0.93,high,accepted,Alliance Coal LLC,1.0
+NAAF6E826D633818,Alliance NYGT LLC,ARLP,fuzzy_name,0.6295,low,rejected,"Alliance Coal, LLC",1.0
+NB0711B24930ED30,Olympus Power LLC,,no_candidate,0.0,low,rejected,,1.0
+NB153CAA65F4BA3C,Republic Energy LLC,AMR,ownership_chain_unknown_share,0.8,medium,review,Alpha Metallurgical Resources Inc,1.0
+NB16111269850A69,Consol Pennsylvania Coal Co LLC,CNR,ownership_chain_unknown_share,0.8,medium,review,Core Natural Resources Inc,1.0
+NB327281439C2025,ICG Beckley LLC,CNR,ownership_chain,0.93,high,accepted,Core Natural Resources Inc,1.0
+NB445E1704ACAFA7,Falkirk Mining Co Inc,NC,ownership_chain,0.93,high,accepted,Nacco Industries Inc,1.0
+NB6658B3B7C698E8,Phillips 66 - Los Angeles,PSX,ownership_chain,0.93,high,accepted,Phillips 66,1.0
+NB78A54827270313,Interstate Power and Light Co,LNT,gleif_parent_name,0.95,high,accepted,INTERSTATE POWER AND LIGHT COMPANY,1.0
+NB895F63B5214345,San Joaquin Energy LLC,NRG,ownership_chain_unknown_share,0.8,medium,review,NRG Energy Inc,1.0
+NB8E91107BDF9494,Georgia Power Co,SO,gleif_parent_name,0.95,high,accepted,GEORGIA POWER COMPANY,1.0
+NB9397F7DB39E9F2,WestRock Mill Company LLC,SW,ownership_chain_unknown_share,0.8,medium,review,Smurfit Westrock PLC,1.0
+NBCB6229155461AA,Calpine LLC,CEG,ownership_chain_unknown_share,0.8,medium,review,Constellation Energy Corp,1.0
+NBD11207F17B500C,Itmann Mining Co LP,CNR,ownership_chain_unknown_share,0.8,medium,review,Core Natural Resources Inc,1.0
+NBD94F21E2ACE1FC,McKinley Paper Co,IP,fuzzy_name,0.5129,low,rejected,International Paper Co,1.0
+NBEAA16DB0321263,Masspower LLC,VST,ownership_chain_unknown_share,0.8,medium,review,Vistra Corp,1.0
+NBF9B8897D3DCEE4,Nevada Cement Company LLC,EXP,ownership_chain_unknown_share,0.8,medium,review,Eagle Materials Inc,1.0
+NC1A783F757A670A,Westrock Kraft Paper LLC,SW,ownership_chain_unknown_share,0.8,medium,review,Smurfit Westrock PLC,1.0
+NC37F67DB59F0C4B,Solar Partners I LLC,NRG,ownership_chain,0.93,high,accepted,NRG Energy Inc,1.0
+NCBF6A60BF5B36C2,Sheboygan Power LLC,LNT,ownership_chain_unknown_share,0.8,medium,review,Alliant Energy Corp,1.0
+NCC371D2C1B01BE9,Luminant Mining Company LLC,VST,ownership_chain_unknown_share,0.8,medium,review,Vistra Corp,1.0
+NCE3E06E96744132,Wisconsin Electric Power Co,WEC,gleif_parent_name,0.95,high,accepted,WISCONSIN ELECTRIC POWER COMPANY,1.0
+ND130587A4A8A118,Armstrong Power LLC,NRG,ownership_chain,0.93,high,accepted,NRG Energy Inc,1.0
+ND3CE46C6890BC14,Hummel Station LLC,CEG,fuzzy_name,0.3587,low,rejected,"NINE MILE POINT NUCLEAR STATION, LLC",1.0
+ND4A24EDBFB01D1E,Highland Mining Co,AMR,ownership_chain_unknown_share,0.8,medium,review,Alpha Metallurgical Resources Inc,1.0
+ND533CDD204D78AE,Duke Energy Kentucky Inc,DUK,gleif_parent_name,0.95,high,accepted,"DUKE ENERGY KENTUCKY, INC.",1.0
+ND635047396FFE19,Primary Energy Recycling Corp,,no_candidate,0.0,low,rejected,,1.0
+ND72B9E478A3A72F,DTE Energy Services Inc,DTE,ownership_chain,0.93,high,accepted,DTE Electric Co,1.0
+ND7CFE9810571CB9,Mountain Coal Company LLC,CNR,ownership_chain_unknown_share,0.8,medium,review,Core Natural Resources Inc,1.0
+ND89D430C182F116,Liberty Electric Power LLC,VST,ownership_chain,0.93,high,accepted,Vistra Corp,1.0
+ND8C5D7992EFF027,Valencia Holdings LLC,HZN,fuzzy_name,0.7045,low,rejected,"VALENCIA POWER, LLC",1.0
+NDC1662C18A0BFBE,Allegany Generating Station LLC,CEG,fuzzy_name,0.5047,low,rejected,"CALPINE GENERATING COMPANY, LLC",1.0
+NDCC0DBCC1966E69,WM Renewable Energy LLC,WM,ownership_chain_unknown_share,0.8,medium,review,Waste Management Inc,1.0
+NE17BCE7B994ED63,NorthWestern Energy (MT wind/thermal),CMS,fuzzy_name,0.608,low,rejected,"NORTHWEST OHIO WIND, LLC",1.0
+NE1AC43B39A3437A,Louisville Gas & Electric Co,PPL,gleif_parent_name,0.95,high,accepted,LOUISVILLE GAS AND ELECTRIC COMPANY,1.0
+NE1AD5065EA6DE9E,H.A. Wagner LLC,,no_candidate,0.0,low,rejected,,1.0
+NE61B7BC232BA7C7,OXY USA Inc,OXY,ownership_chain,0.93,high,accepted,Occidental Petroleum Corp,1.0
+NE62F7043AC203C8,Occidental Permian Ltd,OXY,ownership_chain,0.93,high,accepted,Occidental Petroleum Corp,1.0
+NE6F1D2D7E1910EA,Boise White Paper LLC,PKG,ownership_chain,0.93,high,accepted,Packaging Corporation of America,1.0
+NE8276A8EB06C606,Paramont Contura LLC,AMR,ownership_chain,0.93,high,accepted,Alpha Metallurgical Resources Inc,1.0
+NE9333E23ECB131B,Hawaii Electric Light Co Inc,HE,gleif_parent_name,0.95,high,accepted,"HAWAII ELECTRIC LIGHT COMPANY, INC.",1.0
+NE9AA4E7CF0B8F6B,Inland Empire Energy Center LLC,GE,ownership_chain,0.93,high,accepted,General Electric Co,1.0
+NEBFB5E82A9039DA,Twin State Mining Inc,CLF,ownership_chain_unknown_share,0.8,medium,review,Cleveland-Cliffs Inc,1.0
+NED1980A71B96AF7,Georgia Renewable Power LLC,SO,fuzzy_name,0.834,medium,review,GEORGIA POWER COMPANY,1.0
+NEDD029EDAD02C49,Georgia-Pacific LLC,SO,fuzzy_name,0.6459,low,rejected,GEORGIA POWER COMPANY,1.0
+NEE6CBD1E2B9DA3C,Peabody Gateway North Mining LLC,BTU,ownership_chain,0.93,high,accepted,Peabody Energy Corp,1.0
+NF12105C276C8CC8,Miami Fort Power Company LLC,VST,ownership_chain,0.93,high,accepted,Vistra Corp,1.0
+NF2C3903A5E0C8E3,Dynegy Midwest Generation Inc,VST,ownership_chain,0.93,high,accepted,Vistra Corp,1.0
+NF33672D1160B4A5,Vistra Intermediate Company LLC,VST,ownership_chain_unknown_share,0.8,medium,review,Vistra Corp,1.0
+NF3901C2A965C635,Plum Point Energy Associates LLC,RTX,fuzzy_name,0.4151,low,rejected,Mulberry Point Limited,1.0
+NF3DC1C52FA0FCA1,Veolia North America LLC,SLVM,fuzzy_name,0.6577,low,rejected,"SYLVAMO NORTH AMERICA, LLC",1.0
+NF633B19C98E9D29,Mettiki Coal LLC,ARLP,ownership_chain,0.93,high,accepted,Alliance Coal LLC,1.0
+NF639B223DB01C27,DTE Energy Resources LLC,DTE,ownership_chain,0.93,high,accepted,DTE Electric Co,1.0
+NF6FD46B8CF1FD30,Sylvamo Corporation - Eastover,SLVM,ownership_chain,0.93,high,accepted,Sylvamo North America LLC,1.0
+NF763A6619D2A21C,Thunder Basin Coal Company LLC,CNR,ownership_chain,0.93,high,accepted,Core Natural Resources Inc,1.0
+NF9F8EF601CBC415,Lively Grove Energy Partners LLC,BTU,ownership_chain,0.93,high,accepted,Peabody Energy Corp,1.0
+NF9FF98CCAA608C2,Eastman Cogeneration LP,EMN,gleif_parent_name,0.95,high,accepted,EASTMAN COGENERATION L.P.,1.0
+NFB4C0E139E482F6,BHE Renewables LLC,BRK-B,gleif_parent_name,0.95,high,accepted,"BHE RENEWABLES, LLC",1.0
+NFE9061E72E5303F,Ohio Power Partners LLC,AEP,fuzzy_name,0.849,medium,review,OHIO POWER COMPANY,1.0
+NFEDD3DD2707CEC1,Buchanan Minerals LLC,CODQL,ownership_chain,0.93,high,accepted,Coronado Global Resources Inc,1.0
