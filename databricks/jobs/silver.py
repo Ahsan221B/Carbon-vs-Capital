@@ -16,7 +16,8 @@ sys.path.append(str(Path.cwd().parent / "src"))
 from carboncap import cdc
 from carboncap import silver as s
 from carboncap.config import table
-from carboncap.delta import apply_changes, current_version, upsert
+from carboncap.delta import apply_changes, upsert
+from carboncap.history import history_from_feed
 from carboncap.quality import check, split, summarise
 from delta.tables import DeltaTable
 
@@ -82,41 +83,6 @@ def publish_changes(typed, name, keys, rules, history=None, tracked=None):
         upsert(spark, versions, table("silver", history), ["version_key"], delete_missing=True)
         print(f"{history}: {silver(history).count()} versions")
 
-
-def progress(source):
-    """The last version of a table whose change feed I have already turned into history."""
-    target = table("silver", "change_feed_progress")
-    spark.sql(f"CREATE TABLE IF NOT EXISTS {target} (consumer string, source_table string, version bigint, updated_at timestamp)")
-    row = spark.table(target).where(f"consumer = 'silver_history' AND source_table = '{source}'").first()
-    return row["version"] if row else None
-
-
-def save_progress(source, version):
-    spark.sql(f"""
-        MERGE INTO {table("silver", "change_feed_progress")} AS t
-        USING (SELECT 'silver_history' AS consumer, '{source}' AS source_table, {version} AS version) AS s
-        ON t.consumer = s.consumer AND t.source_table = s.source_table
-        WHEN MATCHED THEN UPDATE SET version = s.version, updated_at = current_timestamp()
-        WHEN NOT MATCHED THEN INSERT (consumer, source_table, version, updated_at) VALUES (s.consumer, s.source_table, s.version, current_timestamp())
-    """)
-
-
-def publish_history_from_feed(name, history, keys, tracked, prepare):
-    """Build SCD2 from the Delta change feed, reading only the versions I have not seen yet."""
-    source, target = table("silver", name), table("silver", history)
-    last, newest = progress(name), current_version(spark, source)
-    if last is None or not spark.catalog.tableExists(target):
-        log = cdc.log_from_table(prepare(spark.read.option("versionAsOf", newest).table(source)), newest)
-        upsert(spark, cdc.scd2(log, keys, tracked), target, ["version_key"], delete_missing=True)
-    elif newest > last:
-        feed = (spark.read.option("readChangeFeed", "true").option("startingVersion", last + 1)
-                .option("endingVersion", newest).table(source))
-        log = cdc.log_from_change_feed(prepare(feed), silver(history), keys)
-        upsert(spark, cdc.scd2(log, keys, tracked), target, ["version_key"])
-    # The history is written first. If the job stops in between, the same versions are read again, which changes nothing.
-    save_progress(name, newest)
-    print(f"{history}: {silver(history).count()} versions, change feed read up to version {newest}")
-
 # COMMAND ----------
 
 # Climate TRACE. Facilities come first because ownership is checked against them.
@@ -130,7 +96,11 @@ if has("climate_trace_emissions"):
     arrived = ownership.count()
     assert arrived >= 0.5 * before, f"The newest ownership package has {arrived} links and silver has {before}, so I did not load it"
     publish(ownership, "facility_ownership", ["ownership_key"], s.ownership_rules(), delete_missing=True)
-    publish_history_from_feed("facility_ownership", "facility_ownership_history", s.OWNERSHIP_KEYS, s.OWNERSHIP_TRACKED, s.ownership_link)
+    version = history_from_feed(
+        spark, table("silver", "facility_ownership"), table("silver", "facility_ownership_history"), table("silver", "change_feed_progress"),
+        s.OWNERSHIP_KEYS, s.OWNERSHIP_TRACKED, s.ownership_link,
+    )
+    print(f"facility_ownership_history: {silver('facility_ownership_history').count()} versions, change feed read up to version {version}")
     publish(s.country_emissions_annual(bronze("climate_trace_country_emissions")), "country_emissions_annual", ["iso3_country", "subsector", "year"], s.country_rules())
 
 # COMMAND ----------
