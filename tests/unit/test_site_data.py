@@ -4,6 +4,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[2] / "site"
 DATA = json.loads((SITE / "data.json").read_text())
+PLACES = json.loads((SITE / "places.json").read_text())
 PAGE = (SITE / "index.html").read_text()
 YEARS = range(2021, 2026)
 
@@ -42,6 +43,17 @@ def test_plants_point_to_known_groups_and_sit_on_the_map():
         assert 0 <= group < len(DATA["groups"]) and 0 < x < 975 and 0 < y < 610 and len(emissions) == len(YEARS)
 
 
+def test_the_story_and_the_states_use_the_same_plants():
+    plants = DATA["plants"]
+    assert len(PLACES["state"]) == len(plants) and sum(s < 0 for s in PLACES["state"]) < 10
+    for heap in ("kind", "owner", "company"):
+        assert len(PLACES[heap]["at"]) == len(plants)
+    for plant, at in zip(plants, PLACES["kind"]["at"]):
+        assert (at != 0) == (plant[5][4] > 0) and (at == 0 or at[0] == plant[1])
+    totals = {c["n"]: (c["y"][4][0] or 0) + (c["y"][4][1] or 0) for c in DATA["companies"]}
+    assert PLACES["big"] == sorted(totals, key=totals.get, reverse=True)[:8]
+
+
 def test_no_daily_prices_are_published():
     assert set(DATA) == {"status", "groups", "map", "months", "plants", "sources", "companies", "comparison", "sectors", "holdings"}
 
@@ -49,6 +61,7 @@ def test_no_daily_prices_are_published():
 def test_the_page_keeps_its_warnings():
     assert "It does not represent a real market index or the broader investment market." in PAGE
     assert "Plants are in the USA" in PAGE and "CC BY 4.0" in PAGE
+    assert "Don't use it to decide what to buy or sell" in PAGE
 
 
 if __name__ == "__main__":
