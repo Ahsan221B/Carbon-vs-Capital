@@ -657,6 +657,34 @@ Data Factory needed no change. The child pipeline that starts the price job also
 
 ---
 
+## 2027-01-01: Gold star schema and metrics
+
+| Item | Change |
+|---|---|
+| Job `cvc-landing-to-silver` | Renamed to `cvc-landing-to-gold`, with a fourth task `gold`. The job number is the same, so Data Factory needed no change. Runs as my own user |
+| Gold | New tables `dim_date`, `dim_sector`, `dim_country`, `dim_facility`, `dim_company`, `ownership_deal`, `fact_emissions_monthly`, `fact_company_financials_annual`, `fact_price_daily`, `fact_portfolio_holdings`, `metric_company_carbon_annual`, `metric_portfolio_carbon`, `metric_price_performance`, `reconciliation` and `change_feed_progress` |
+| `sqldb-research` | Seven rows in `research.analyst_overrides`, from `sql/azure_sql/research/006_first_overrides.sql` |
+
+**Test**
+
+| Step | Result |
+|---|---|
+| First run of the gold task | 365,112 rows of emissions and 198,401 prices in 3 minutes. All 48 checks against silver passed |
+| Rerun without changes | 0 rows changed. The two large facts were not even opened, because their change feeds were empty |
+| Seven overrides in Azure SQL, then `pl_refresh` for `research_%` | 13 minutes. Only the plants of these owners were calculated again: 396 rows added, 264 updated and 528 deleted |
+| Totals after the overrides | 5,734.0 Mt attributed, which is 35.4% of the scope. The same as I had expected from a simulation |
+
+**Problems on the way**
+
+* The gold task failed on its first start, because a shared constant pulled in the matching library, which that task doesn't have. The constant moved, and a test guards it.
+* The list of deals did not arrive in Databricks. My `.gitignore` leaves out every CSV file, and both Git and the bundle follow it. The folder is an exception now.
+
+**Build identity:** `sp-carboncap-build` got a new certificate for this phase, valid until 8 January 2027. I destroyed its private key when the work was done.
+
+**Estimated cost:** under $3 for the whole phase. The real bill appears in Cost Management a day or two later. Gold adds about 3 minutes of serverless compute to a refresh.
+
+---
+
 ## Known limitations (development environment)
 
 - LRS only. Bronze contains data that can't be recreated later (CDC history, daily price snapshots); production would use ZRS or GZRS.
