@@ -12,16 +12,16 @@ from .delta import current_version, upsert
 CONSUMER = "silver_history"
 
 
-def last_version_read(spark: SparkSession, progress: str, source: str) -> int | None:
+def last_version_read(spark: SparkSession, progress: str, source: str, consumer: str = CONSUMER) -> int | None:
     spark.sql(f"CREATE TABLE IF NOT EXISTS {progress} (consumer STRING, source_table STRING, version BIGINT, updated_at TIMESTAMP) USING DELTA")
-    row = spark.table(progress).where(f"consumer = '{CONSUMER}' AND source_table = '{source}'").first()
+    row = spark.table(progress).where(f"consumer = '{consumer}' AND source_table = '{source}'").first()
     return row["version"] if row else None
 
 
-def save_version(spark: SparkSession, progress: str, source: str, version: int) -> None:
+def save_version(spark: SparkSession, progress: str, source: str, version: int, consumer: str = CONSUMER) -> None:
     spark.sql(f"""
         MERGE INTO {progress} AS t
-        USING (SELECT '{CONSUMER}' AS consumer, '{source}' AS source_table, CAST({version} AS BIGINT) AS version) AS s
+        USING (SELECT '{consumer}' AS consumer, '{source}' AS source_table, CAST({version} AS BIGINT) AS version) AS s
         ON t.consumer = s.consumer AND t.source_table = s.source_table
         WHEN MATCHED THEN UPDATE SET version = s.version, updated_at = current_timestamp()
         WHEN NOT MATCHED THEN INSERT (consumer, source_table, version, updated_at) VALUES (s.consumer, s.source_table, s.version, current_timestamp())
