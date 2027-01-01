@@ -1,7 +1,7 @@
 import json
 
 from carboncap import silver as s
-from carboncap.quality import check, split
+from carboncap.quality import check, split, summarise
 
 
 def text(spark, *docs, batch="b1", ingested="2026-01-01"):
@@ -93,3 +93,8 @@ def test_impossible_prices_are_quarantined(spark):
     good, bad = split(check(s.price_daily(spark.createDataFrame([row("A", 11.0, 9.0, 10.0), row("B", 11.0, 9.0, -1.0), row("C", 5.0, 9.0, 7.0)], cols)), s.price_rules()))
     assert [r.ticker for r in good.collect()] == ["A"]
     assert {r.ticker for r in bad.collect()} == {"B", "C"}
+
+
+def test_an_empty_table_has_zero_failures_and_not_null(spark):
+    empty = spark.createDataFrame([], "weight_pct double")
+    assert summarise(check(empty, s.holding_rules()), s.holding_rules(), "portfolio_holding").first().rows_failed == 0
