@@ -1,0 +1,375 @@
+{
+	"name": "pl_ingest_sql_cdc",
+	"properties": {
+		"description": "I read one research table through change data capture. The first run copies the whole table, later runs copy only the changes since the stored LSN. If that LSN is older than what the database still keeps, I copy the whole table again and silver works out the difference.",
+		"activities": [
+			{
+				"name": "start_run",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_start_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"master_run_id": {
+							"value": {
+								"value": "@pipeline().parameters.master_run_id",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"pipeline_name": {
+							"value": {
+								"value": "@pipeline().Pipeline",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"source_id": {
+							"value": {
+								"value": "@pipeline().parameters.source.source_id",
+								"type": "Expression"
+							},
+							"type": "Int32"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "read_position",
+				"description": "Compare the stored LSN with what the database still has, decide between a full copy, changes only or nothing, and write the query for the copy.",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "start_run",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "DECLARE @capture SYSNAME = N'@{json(pipeline().parameters.source.source_config).capture_instance}';\nDECLARE @table NVARCHAR(300) = N'[@{json(pipeline().parameters.source.source_config).schema_name}].[@{json(pipeline().parameters.source.source_config).table_name}]';\nDECLARE @stored BINARY(10) = CONVERT(BINARY(10), NULLIF('@{coalesce(pipeline().parameters.source.watermark_value,'')}', ''), 1);\nDECLARE @min BINARY(10) = sys.fn_cdc_get_min_lsn(@capture), @max BINARY(10) = sys.fn_cdc_get_max_lsn();\nIF @min IS NULL OR @min = 0x00000000000000000000 THROW 50010, 'There is no capture instance with this name, so change data capture is not enabled for the table.', 1;\n-- Right after CDC is enabled the newest captured LSN can be older than the first valid one\nIF @max IS NULL OR @max < @min SET @max = @min;\nDECLARE @from BINARY(10) = sys.fn_cdc_increment_lsn(@stored);\nDECLARE @mode VARCHAR(20) = CASE WHEN @stored IS NULL THEN 'full' WHEN @from < @min THEN 'full_expired' WHEN @stored > @max THEN 'full_ahead' WHEN @stored = @max THEN 'nothing_new' ELSE 'changes' END;\nDECLARE @columns NVARCHAR(MAX) = (SELECT STRING_AGG(CAST(QUOTENAME(cc.column_name) AS NVARCHAR(MAX)), ', ') WITHIN GROUP (ORDER BY cc.column_ordinal) FROM cdc.captured_columns AS cc JOIN cdc.change_tables AS ct ON ct.object_id = cc.object_id WHERE ct.capture_instance = @capture);\nDECLARE @changes BIGINT = 0, @count NVARCHAR(MAX) = N'SELECT @n = COUNT_BIG(*) FROM cdc.' + QUOTENAME(@capture + N'_CT') + N' WHERE [__$start_lsn] BETWEEN @a AND @b AND [__$operation] <> 3';\nIF @mode = 'changes' EXEC sp_executesql @count, N'@a BINARY(10), @b BINARY(10), @n BIGINT OUTPUT', @from, @max, @changes OUTPUT;\nIF @mode = 'changes' AND @changes = 0 SET @mode = 'nothing_new';\nDECLARE @to VARCHAR(22) = CONVERT(VARCHAR(22), @max, 1), @first VARCHAR(22) = CONVERT(VARCHAR(22), @from, 1);\nSELECT @mode AS mode, @to AS to_lsn, @changes AS changes, CASE\nWHEN @mode LIKE 'full%' THEN N'SELECT CAST(''snapshot'' AS VARCHAR(10)) AS _cdc_operation, CAST(''' + @to + N''' AS VARCHAR(22)) AS _cdc_lsn, CAST(NULL AS VARCHAR(22)) AS _cdc_seqval, CAST(COALESCE(sys.fn_cdc_map_lsn_to_time(' + @to + N'), SYSUTCDATETIME()) AS DATETIME2(3)) AS _cdc_commit_at, ' + @columns + N' FROM ' + @table\nWHEN @mode = 'changes' THEN N'SELECT CAST(CASE [__$operation] WHEN 1 THEN ''delete'' WHEN 2 THEN ''insert'' ELSE ''update'' END AS VARCHAR(10)) AS _cdc_operation, CONVERT(VARCHAR(22), [__$start_lsn], 1) AS _cdc_lsn, CONVERT(VARCHAR(22), [__$seqval], 1) AS _cdc_seqval, CAST(sys.fn_cdc_map_lsn_to_time([__$start_lsn]) AS DATETIME2(3)) AS _cdc_commit_at, ' + @columns + N' FROM cdc.' + QUOTENAME(N'fn_cdc_get_all_changes_' + @capture) + N'(' + @first + N', ' + @to + N', N''all'')'\nEND AS copy_query;",
+							"type": "Expression"
+						},
+						"queryTimeout": "00:05:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "ds_sql_research_table",
+						"type": "DatasetReference",
+						"parameters": {
+							"schema_name": {
+								"value": "@json(pipeline().parameters.source.source_config).schema_name",
+								"type": "Expression"
+							},
+							"table_name": {
+								"value": "@json(pipeline().parameters.source.source_config).table_name",
+								"type": "Expression"
+							}
+						}
+					},
+					"firstRowOnly": true
+				}
+			},
+			{
+				"name": "copy_when_needed",
+				"description": "No copy when nothing changed, because every copy is billed for a full minute.",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "read_position",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@not(equals(activity('read_position').output.firstRow.mode,'nothing_new'))",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "copy_rows",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.01:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 60,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "AzureSqlSource",
+									"queryTimeout": "00:10:00",
+									"partitionOption": "None",
+									"sqlReaderQuery": {
+										"value": "@activity('read_position').output.firstRow.copy_query",
+										"type": "Expression"
+									}
+								},
+								"sink": {
+									"type": "ParquetSink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									},
+									"formatSettings": {
+										"type": "ParquetWriteSettings"
+									}
+								},
+								"enableStaging": false,
+								"dataIntegrationUnits": 2
+							},
+							"inputs": [
+								{
+									"referenceName": "ds_sql_research_table",
+									"type": "DatasetReference",
+									"parameters": {
+										"schema_name": {
+											"value": "@json(pipeline().parameters.source.source_config).schema_name",
+											"type": "Expression"
+										},
+										"table_name": {
+											"value": "@json(pipeline().parameters.source.source_config).table_name",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "ds_adls_landing_parquet",
+									"type": "DatasetReference",
+									"parameters": {
+										"folder_path": {
+											"value": "@concat('files/',pipeline().parameters.source.sink_folder,'/ingest_date=',formatDateTime(pipeline().parameters.run_ts,'yyyy-MM-dd'),'/run_id=',pipeline().RunId)",
+											"type": "Expression"
+										},
+										"file_name": {
+											"value": "@concat(json(pipeline().parameters.source.source_config).table_name,'.parquet')",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						},
+						{
+							"name": "keep_row_count",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "copy_rows",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "rows_copied",
+								"value": {
+									"value": "@string(activity('copy_rows').output.rowsCopied)",
+									"type": "Expression"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "finish_run_succeeded",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "copy_when_needed",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_finish_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"status": {
+							"value": "succeeded",
+							"type": "String"
+						},
+						"rows_read": {
+							"value": {
+								"value": "@int(variables('rows_copied'))",
+								"type": "Expression"
+							},
+							"type": "Int64"
+						},
+						"rows_written": {
+							"value": {
+								"value": "@int(variables('rows_copied'))",
+								"type": "Expression"
+							},
+							"type": "Int64"
+						},
+						"new_watermark": {
+							"value": {
+								"value": "@activity('read_position').output.firstRow.to_lsn",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				},
+				"description": "Store the new LSN together with the audit row. When nothing changed the LSN still moves, so a quiet table never falls behind the retention."
+			},
+			{
+				"name": "finish_run_failed",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "copy_when_needed",
+						"dependencyConditions": [
+							"Failed",
+							"Skipped"
+						]
+					},
+					{
+						"activity": "start_run",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:20:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[etl].[usp_finish_run]",
+					"storedProcedureParameters": {
+						"pipeline_run_id": {
+							"value": {
+								"value": "@pipeline().RunId",
+								"type": "Expression"
+							},
+							"type": "String"
+						},
+						"status": {
+							"value": "failed",
+							"type": "String"
+						},
+						"error_message": {
+							"value": {
+								"value": "@coalesce(activity('read_position')?.error?.message,activity('copy_when_needed')?.error?.message,'An earlier step failed, see the pipeline run in ADF Monitor')",
+								"type": "Expression"
+							},
+							"type": "String"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_sql_etl_meta",
+					"type": "LinkedServiceReference"
+				}
+			},
+			{
+				"name": "mark_pipeline_failed",
+				"type": "Fail",
+				"dependsOn": [
+					{
+						"activity": "finish_run_failed",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"message": {
+						"value": "@coalesce(activity('read_position')?.error?.message,activity('copy_when_needed')?.error?.message,'An earlier step failed, see the pipeline run in ADF Monitor')",
+						"type": "Expression"
+					},
+					"errorCode": "INGEST_FAILED"
+				}
+			}
+		],
+		"parameters": {
+			"source": {
+				"type": "object"
+			},
+			"master_run_id": {
+				"type": "string"
+			},
+			"run_ts": {
+				"type": "string"
+			}
+		},
+		"variables": {
+			"rows_copied": {
+				"type": "String",
+				"defaultValue": "0"
+			}
+		},
+		"folder": {
+			"name": "ingestion"
+		},
+		"annotations": []
+	}
+}

@@ -19,7 +19,7 @@
 					"source": {
 						"type": "AzureSqlSource",
 						"sqlReaderQuery": {
-							"value": "@concat('SELECT source_id, source_name, source_type, load_type, endpoint_or_path, sink_folder, watermark_type, watermark_value, source_config FROM etl.source_control WHERE is_enabled = 1 AND (''',pipeline().parameters.run_group,''' = ''all'' OR run_group = ''',pipeline().parameters.run_group,''') AND (''',pipeline().parameters.source_name,''' = '''' OR source_name = ''',pipeline().parameters.source_name,''') ORDER BY priority, source_id')",
+							"value": "@concat('SELECT source_id, source_name, source_type, load_type, endpoint_or_path, sink_folder, watermark_type, watermark_value, source_config FROM etl.source_control WHERE is_enabled = 1 AND (''',pipeline().parameters.run_group,''' = ''all'' OR run_group = ''',pipeline().parameters.run_group,''') AND (''',pipeline().parameters.source_name,''' = '''' OR source_name LIKE ''',pipeline().parameters.source_name,''') ORDER BY priority, source_id')",
 							"type": "Expression"
 						},
 						"queryTimeout": "00:05:00",
@@ -76,6 +76,41 @@
 												"typeProperties": {
 													"pipeline": {
 														"referenceName": "pl_ingest_sql_table",
+														"type": "PipelineReference"
+													},
+													"waitOnCompletion": true,
+													"parameters": {
+														"source": {
+															"value": "@item()",
+															"type": "Expression"
+														},
+														"master_run_id": {
+															"value": "@pipeline().RunId",
+															"type": "Expression"
+														},
+														"run_ts": {
+															"value": "@pipeline().TriggerTime",
+															"type": "Expression"
+														}
+													}
+												}
+											}
+										]
+									},
+									{
+										"value": "sql_cdc",
+										"activities": [
+											{
+												"name": "run_sql_cdc",
+												"type": "ExecutePipeline",
+												"dependsOn": [],
+												"policy": {
+													"secureInput": false
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"pipeline": {
+														"referenceName": "pl_ingest_sql_cdc",
 														"type": "PipelineReference"
 													},
 													"waitOnCompletion": true,

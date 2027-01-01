@@ -21,6 +21,10 @@
 						"run_group": {
 							"value": "@pipeline().parameters.run_group",
 							"type": "Expression"
+						},
+						"source_name": {
+							"value": "@pipeline().parameters.source_name",
+							"type": "Expression"
 						}
 					}
 				}
@@ -86,6 +90,10 @@
 			"run_group": {
 				"type": "string",
 				"defaultValue": "daily"
+			},
+			"source_name": {
+				"type": "string",
+				"defaultValue": ""
 			}
 		},
 		"concurrency": 1,
