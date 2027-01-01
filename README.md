@@ -2,7 +2,7 @@
 
 I am building a batch lakehouse on Azure that links independently measured greenhouse gas emissions to US listed companies, so I can ask whether markets price in carbon. Company climate disclosures are self reported and inconsistent. [Climate TRACE](https://climatetrace.org) publishes satellite and model based emissions for individual facilities, together with who owns them. This project joins that data to SEC financials and daily stock prices, and serves the result to a Power BI dashboard through Snowflake.
 
-**Status:** Phases 0 to 2 are complete. Eight sources arrive in the lake through one metadata driven pipeline and end up in tested silver tables. Next is Phase 3, change data capture.
+**Status:** Phases 0 to 3 are complete. Nine sources arrive in the lake through one metadata driven pipeline and end up in tested silver tables, and every change to a company or an owner is kept as history. Next is Phase 4, matching facility owners to listed companies.
 
 ## Research questions
 
@@ -26,7 +26,8 @@ flowchart LR
     end
 
     subgraph SQL[Azure SQL free offer]
-        RES[(sqldb-research<br/>company universe, holdings)]
+        RES[(sqldb-research<br/>company universe, holdings,<br/>analyst overrides)]
+        CDC[change tables<br/>filled by CDC]
         META[(sqldb-etl-meta<br/>control table, run audit)]
     end
 
@@ -34,8 +35,9 @@ flowchart LR
 
     subgraph Lake[ADLS Gen2 governed by Unity Catalog]
         LD[landing<br/>raw files]
-        BR[bronze<br/>raw Delta]
-        SV[silver<br/>clean and matched]
+        BR[bronze<br/>raw Delta, every change]
+        SV[silver<br/>current tables]
+        HS[silver history<br/>SCD Type 2]
         GD[gold<br/>star schema]
     end
 
@@ -47,12 +49,19 @@ flowchart LR
     CT --> ADF
     SEC --> ADF
     GL --> ADF
-    RES --> ADF
-    META -. config and audit .- ADF
+    RES -- first run, full copy --> ADF
+    RES --> CDC
+    CDC -- later runs, changes only --> ADF
+    META -. config, audit and last LSN .- ADF
     ADF --> LD
     PX --> DBX
     DBX --> LD
-    LD --> BR --> SV --> GD
+    LD --> BR
+    BR -- merge with deletes --> SV
+    BR -- company versions --> HS
+    SV -- ownership change feed --> HS
+    SV --> GD
+    HS --> GD
     DBX -. transforms .- BR
     KV -. secrets .- ADF
     KV -. secrets .- DBX
@@ -61,16 +70,18 @@ flowchart LR
     classDef done fill:#d4edda,stroke:#2e7d32,color:#1b1b1b;
     classDef planned fill:#f2f2f2,stroke:#9e9e9e,stroke-dasharray:5 5,color:#555;
 
-    class RES,META,LD,BR,SV,DBX,KV,ADF done;
+    class RES,CDC,META,LD,BR,SV,HS,DBX,KV,ADF done;
     class GD,SF,PBI planned;
 ```
 
 **What works today**
 
-* **One pipeline for every source.** `pl_ingest_master` reads a control table and calls one of four small pipelines. Adding a source means adding a row, not building a pipeline.
+* **One pipeline for every source.** `pl_ingest_master` reads a control table and calls one of five small pipelines. Adding a source means adding a row, not building a pipeline.
 * **Loads that can't skip data.** The watermark moves only after a successful copy, in the same database transaction as the audit row.
 * **Bronze keeps the raw truth.** Auto Loader appends new files as text, so a change at the source can't break it.
 * **Silver is typed, checked and safe to rerun.** Bad rows go to a quarantine table with the reason. Running the job twice changes nothing the second time.
+* **Only changes are read from the database.** Change data capture hands over every insert, update and delete since the last run. If I was away for too long, the pipeline notices and copies the table again ([ADR 0016](docs/adr/0016-change-data-capture.md)).
+* **Nothing is forgotten.** Companies and facility owners have a full history with the dates each version was valid, including the ones that were deleted ([ADR 0017](docs/adr/0017-scd2-history.md)).
 * **No passwords anywhere.** Everything talks through managed identities, and the few secrets live in Key Vault.
 
 **What I found on the way**
@@ -87,7 +98,7 @@ flowchart LR
 | 0. Setup and exploration | Azure resource group, ADLS, Key Vault, Databricks with Unity Catalog, Climate TRACE exploration | Done |
 | 1. Ingestion | Azure SQL research and metadata databases, metadata driven ADF pipeline for files, APIs and the database | Done |
 | 2. Bronze to silver | Auto Loader, cleaning, units, deduplication, data quality checks and quarantine | Done |
-| 3. CDC and SCD2 | Change data capture from Azure SQL, Delta MERGE with deletes, SCD Type 2 company dimension | Planned |
+| 3. CDC and SCD2 | Change data capture from Azure SQL, Delta MERGE with deletes, SCD Type 2 history for companies and ownership | Done |
 | 4. Entity resolution | Matching Climate TRACE owners to listed companies, with a labelled evaluation set | Planned |
 | 5. Gold | Star schema and carbon metrics | Planned |
 | 6. Snowflake and Power BI | Marts, roles, reporting views and a four page dashboard | Planned |
@@ -101,7 +112,7 @@ flowchart LR
 | SEC EDGAR | Revenue and other financials, CIK to ticker map | REST API |
 | GLEIF and OpenFIGI | Legal entity identifiers, parent companies, identifier to ticker mapping | REST API |
 | yfinance | Daily prices | Python job in Databricks |
-| Azure SQL research database | Company universe, sample portfolio, analyst overrides | ADF copy, later CDC |
+| Azure SQL research database | Company universe, sample portfolio, analyst overrides | Change data capture through ADF |
 
 ## Repository layout
 
@@ -120,7 +131,7 @@ flowchart LR
 
 ## Run the tests
 
-The tests need Python 3.11 and Java 17, and no Azure account.
+The tests need Python 3.11 and Java 17, and no Azure account. Spark downloads the Delta library on the first run. Set `SKIP_DELTA_TESTS=1` to leave out the few tests that need it.
 
 ```bash
 pip install -r requirements-dev.txt
@@ -129,7 +140,7 @@ pytest
 
 ## Key decisions
 
-Each meaningful choice has an architecture decision record in [`docs/adr/`](docs/adr/). The most useful ones to start with are metadata driven ingestion ([0011](docs/adr/0011-metadata-driven-ingestion.md)), the company universe ([0012](docs/adr/0012-company-universe-final-rule.md)) and how silver handles bad data and reruns ([0015](docs/adr/0015-silver-quality-and-reruns.md)).
+Each meaningful choice has an architecture decision record in [`docs/adr/`](docs/adr/). The most useful ones to start with are metadata driven ingestion ([0011](docs/adr/0011-metadata-driven-ingestion.md)), the company universe ([0012](docs/adr/0012-company-universe-final-rule.md)) how silver handles bad data and reruns ([0015](docs/adr/0015-silver-quality-and-reruns.md)), and how changes become history ([0016](docs/adr/0016-change-data-capture.md) and [0017](docs/adr/0017-scd2-history.md)).
 
 ## Cost
 

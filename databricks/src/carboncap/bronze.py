@@ -30,8 +30,10 @@ SOURCES = [
     BronzeSource("gleif_lei_records", "gleif_lei_records", "text"),
     BronzeSource("openfigi_mapping", "openfigi_mapping", "text"),
     BronzeSource("price_daily", "prices", "parquet"),
-    BronzeSource("research_company_universe", "research_company_universe", "parquet"),
-    BronzeSource("research_portfolio_holdings", "research_portfolio_holdings", "parquet"),
+    # The first file of each is a full copy, every later file holds only changes (ADR 0016)
+    BronzeSource("research_company_universe_changes", "research_company_universe_changes", "parquet"),
+    BronzeSource("research_portfolio_holdings_changes", "research_portfolio_holdings_changes", "parquet"),
+    BronzeSource("research_analyst_overrides_changes", "research_analyst_overrides_changes", "parquet"),
 ]
 
 

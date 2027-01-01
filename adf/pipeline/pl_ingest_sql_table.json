@@ -1,7 +1,7 @@
 {
 	"name": "pl_ingest_sql_table",
 	"properties": {
-		"description": "I copy one table from the research database to landing as Parquet. Full load for now, change data capture comes in Phase 3.",
+		"description": "I copy one table from a SQL database to landing as Parquet, always in full. The research tables moved to pl_ingest_sql_cdc in Phase 3, so no source uses this one today. It stays for small tables without change data capture.",
 		"activities": [
 			{
 				"name": "start_run",

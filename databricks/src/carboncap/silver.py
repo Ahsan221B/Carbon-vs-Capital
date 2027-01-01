@@ -32,7 +32,17 @@ def release_from_file() -> Column:
     return F.regexp_replace(F.regexp_extract("_source_file", r"_v(\d+_\d+_\d+)\.csv", 1), "_", ".")
 
 
+def newest_batch(bronze: DataFrame) -> DataFrame:
+    """For sources that arrive as complete packages, only the newest package counts."""
+    newest = bronze.orderBy(F.col("_ingested_at").desc(), F.col("_batch_id").desc()).limit(1).select("_batch_id")
+    return bronze.join(newest, "_batch_id", "left_semi")
+
+
 # ---------- Climate TRACE ----------
+
+OWNERSHIP_KEYS = ["source_id", "parent_entity_id", "ownership_route"]
+OWNERSHIP_TRACKED = ["share_pct", "owner_name", "owner_type", "owner_lei", "owner_permid", "owner_hq_country", "chain_links", "immediate_owner_name"]
+
 
 def emissions_monthly(bronze: DataFrame) -> DataFrame:
     typed = bronze.where("gas = 'co2e_100yr' AND temporal_granularity = 'month'").select(
@@ -83,7 +93,7 @@ def facility_rules() -> list[Rule]:
 def facility_ownership(bronze: DataFrame, facilities: DataFrame) -> DataFrame:
     """One row per facility and ownership path. Shares stay null when the source doesn't know them."""
     lei, permid = F.upper(clean_text("parent_lei")), clean_text("parent_permid")
-    typed = bronze.where(F.col("ownership_path").isNotNull()).select(
+    typed = newest_batch(bronze).where(F.col("ownership_path").isNotNull()).select(
         F.expr("try_cast(source_id as bigint)").alias("source_id"),
         F.sha2(F.concat_ws("|", "source_id", "parent_entity_id", "ownership_path"), 256).alias("ownership_key"),
         F.col("source_subsector").alias("subsector"),
@@ -102,6 +112,16 @@ def facility_ownership(bronze: DataFrame, facilities: DataFrame) -> DataFrame:
     latest = latest_per_key(typed, ["ownership_key"], ["_ingested_at"])
     known = facilities.select("source_id", F.lit(True).alias("facility_exists"))
     return latest.join(known, "source_id", "left").withColumn("facility_exists", F.coalesce("facility_exists", F.lit(False)))
+
+
+def ownership_route() -> Column:
+    """The ownership path without its percentages, so a changed share is a new version of the same link."""
+    return F.trim(F.regexp_replace("ownership_path", r"\s*\[[^\]]*\]", ""))
+
+
+def ownership_link(rows: DataFrame) -> DataFrame:
+    """Shape the current ownership table, or its change feed, for the history."""
+    return rows.withColumn("ownership_route", ownership_route()).drop("_row_hash", "_updated_at", "facility_exists")
 
 
 def ownership_rules() -> list[Rule]:
@@ -134,22 +154,29 @@ def country_rules() -> list[Rule]:
 
 # ---------- Research database ----------
 
-def newest_snapshot(bronze: DataFrame) -> DataFrame:
-    """The research tables arrive as full copies, so only the newest copy counts."""
-    newest = bronze.orderBy(F.col("_ingested_at").desc(), F.col("_batch_id").desc()).limit(1).select("_batch_id")
-    return bronze.join(newest, "_batch_id", "left_semi")
+# These columns say what happened to a row and when. cdc.py turns them into a current table and a history.
+CDC = ["_cdc_operation", "_cdc_lsn", "_cdc_seqval", "_cdc_commit_at", "_batch_id", "_source_file", "_ingested_at"]
+
+COMPANY_KEYS = ["company_id"]
+HOLDING_KEYS = ["portfolio_code", "company_id", "as_of_date"]
+OVERRIDE_KEYS = ["override_id"]
+
+# A new version of a company starts when one of these changes. An edit that only touches updated_at does not count.
+COMPANY_TRACKED = [
+    "cik", "prior_cik", "ticker", "company_name", "lei", "permid", "isin", "sic",
+    "sector", "legal_country", "ct_entity_id", "match_method", "is_active",
+]
 
 
 def company(bronze: DataFrame) -> DataFrame:
-    snap = newest_snapshot(bronze)
-    return snap.select(
+    return bronze.select(
         "company_id", F.lpad("cik", 10, "0").alias("cik"), F.lpad("prior_cik", 10, "0").alias("prior_cik"), F.upper(F.trim("ticker")).alias("ticker"),
         clean_text("company_name").alias("company_name"), F.upper(F.trim("lei")).alias("lei"),
         clean_text("permid").alias("permid"), clean_text("isin").alias("isin"), clean_text("sic").alias("sic"),
         clean_text("sector").alias("sector"), clean_text("legal_country").alias("legal_country"),
         clean_text("ct_entity_id").alias("ct_entity_id"), "match_method", "is_active",
-        F.col("updated_at").alias("source_updated_at"), "_batch_id", "_source_file", "_ingested_at",
-    ).dropDuplicates(["company_id"])
+        F.col("updated_at").alias("source_updated_at"), *CDC,
+    )
 
 
 def company_rules() -> list[Rule]:
@@ -163,14 +190,29 @@ def company_rules() -> list[Rule]:
 
 
 def portfolio_holding(bronze: DataFrame) -> DataFrame:
-    return newest_snapshot(bronze).select(
-        "portfolio_code", "company_id", "as_of_date", F.col("weight_pct").cast("double").alias("weight_pct"),
-        "_batch_id", "_source_file", "_ingested_at",
-    ).dropDuplicates(["portfolio_code", "company_id", "as_of_date"])
+    return bronze.select(
+        "portfolio_code", "company_id", "as_of_date", F.col("weight_pct").cast("double").alias("weight_pct"), *CDC,
+    )
 
 
 def holding_rules() -> list[Rule]:
     return [Rule("weight_in_range", (F.col("weight_pct") > 0) & (F.col("weight_pct") <= 100))]
+
+
+def analyst_override(bronze: DataFrame) -> DataFrame:
+    return bronze.select(
+        "override_id", clean_text("owner_entity_id").alias("owner_entity_id"), clean_text("owner_name").alias("owner_name"),
+        "decision", "company_id", clean_text("reason").alias("reason"), clean_text("reviewed_by").alias("reviewed_by"),
+        F.col("updated_at").alias("source_updated_at"), *CDC,
+    )
+
+
+def override_rules() -> list[Rule]:
+    return [
+        Rule("owner_present", F.col("owner_entity_id").isNotNull()),
+        Rule("decision_is_known", F.col("decision").isin("match", "no_match")),
+        Rule("match_names_a_company", (F.col("decision") == "no_match") | F.col("company_id").isNotNull()),
+    ]
 
 
 # ---------- SEC ----------

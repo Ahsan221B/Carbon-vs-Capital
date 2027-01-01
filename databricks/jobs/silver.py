@@ -13,9 +13,11 @@ from pyspark.sql import functions as F
 
 sys.path.append(str(Path.cwd().parent / "src"))
 
+from carboncap import cdc
 from carboncap import silver as s
 from carboncap.config import table
-from carboncap.delta import upsert
+from carboncap.delta import apply_changes, upsert
+from carboncap.history import history_from_feed
 from carboncap.quality import check, split, summarise
 from delta.tables import DeltaTable
 
@@ -63,23 +65,53 @@ def publish(df, name, keys, rules, delete_missing=False):
 def silver(name):
     return spark.table(table("silver", name))
 
+
+def publish_changes(typed, name, keys, rules, history=None, tracked=None):
+    """Apply the change log of a research table: the current state, and the history when I ask for one."""
+    log = cdc.change_log(typed, keys)
+    checked = check(log.where("NOT _deleted"), rules)
+    good, bad = split(checked)
+    quarantine(bad.drop("_deleted"), name)
+    # A bad edit is set aside and the last good version stays. Deletes always count.
+    log = good.unionByName(log.where("_deleted"), allowMissingColumns=True)
+    newest = cdc.current_state(log, keys)
+    record(summarise(check(newest.where("NOT _deleted").drop("_dq_warnings"), rules), rules, name))
+    apply_changes(spark, newest, table("silver", name), keys)
+    print(f"{name}: {silver(name).count()} rows")
+    if history:
+        versions = cdc.scd2(log, keys, tracked)
+        upsert(spark, versions, table("silver", history), ["version_key"], delete_missing=True)
+        print(f"{history}: {silver(history).count()} versions")
+
 # COMMAND ----------
 
 # Climate TRACE. Facilities come first because ownership is checked against them.
 if has("climate_trace_emissions"):
     publish(s.facility(bronze("climate_trace_emissions")), "facility", ["source_id"], s.facility_rules())
     publish(s.emissions_monthly(bronze("climate_trace_emissions")), "emissions_monthly", ["source_id", "month_start"], s.emissions_rules())
-    publish(s.facility_ownership(bronze("climate_trace_ownership"), silver("facility")), "facility_ownership", ["ownership_key"], s.ownership_rules())
+    ownership = s.facility_ownership(bronze("climate_trace_ownership"), silver("facility"))
+    # A link that is missing from the newest package has ended, so it leaves the current table. If half
+    # the links are gone, the package is more likely broken than the owners are, and I stop.
+    before = silver("facility_ownership").count() if spark.catalog.tableExists(table("silver", "facility_ownership")) else 0
+    arrived = ownership.count()
+    assert arrived >= 0.5 * before, f"The newest ownership package has {arrived} links and silver has {before}, so I did not load it"
+    publish(ownership, "facility_ownership", ["ownership_key"], s.ownership_rules(), delete_missing=True)
+    version = history_from_feed(
+        spark, table("silver", "facility_ownership"), table("silver", "facility_ownership_history"), table("silver", "change_feed_progress"),
+        s.OWNERSHIP_KEYS, s.OWNERSHIP_TRACKED, s.ownership_link,
+    )
+    print(f"facility_ownership_history: {silver('facility_ownership_history').count()} versions, change feed read up to version {version}")
     publish(s.country_emissions_annual(bronze("climate_trace_country_emissions")), "country_emissions_annual", ["iso3_country", "subsector", "year"], s.country_rules())
 
 # COMMAND ----------
 
-# Research database. These arrive as full copies, so a company that disappears is removed here too.
-# Phase 3 replaces this with change data capture and keeps the history.
-if has("research_company_universe"):
-    publish(s.company(bronze("research_company_universe")), "company", ["company_id"], s.company_rules(), delete_missing=True)
-if has("research_portfolio_holdings"):
-    publish(s.portfolio_holding(bronze("research_portfolio_holdings")), "portfolio_holding", ["portfolio_code", "company_id", "as_of_date"], s.holding_rules(), delete_missing=True)
+# Research database, from change data capture. Deleted rows leave the current table and stay in the history.
+if has("research_company_universe_changes"):
+    publish_changes(s.company(bronze("research_company_universe_changes")), "company", s.COMPANY_KEYS, s.company_rules(), "company_history", s.COMPANY_TRACKED)
+if has("research_portfolio_holdings_changes"):
+    publish_changes(s.portfolio_holding(bronze("research_portfolio_holdings_changes")), "portfolio_holding", s.HOLDING_KEYS, s.holding_rules())
+if has("research_analyst_overrides_changes"):
+    publish_changes(s.analyst_override(bronze("research_analyst_overrides_changes")), "analyst_override", s.OVERRIDE_KEYS, s.override_rules())
 
 # COMMAND ----------
 
@@ -109,18 +141,18 @@ if has("climate_trace_emissions"):
     recon = s.facility_vs_country(silver("emissions_monthly"), silver("country_emissions_annual"))
     recon.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(table("silver", "reconciliation_facility_country"))
     checks.append(("reconciliation_facility_country", "facilities_match_country_total", recon.count(), recon.where("NOT within_tolerance").count()))
-if has("research_company_universe") and has("sec_company_tickers"):
+if has("research_company_universe_changes") and has("sec_company_tickers"):
     companies = silver("company")
     checks.append(("company", "cik_and_ticker_known_to_sec", companies.count(), companies.join(silver("sec_ticker"), ["cik", "ticker"], "left_anti").count()))
-if has("research_company_universe") and has("gleif_lei_records"):
+if has("research_company_universe_changes") and has("gleif_lei_records"):
     companies = silver("company").where("lei IS NOT NULL")
     checks.append(("company", "lei_known_to_gleif", companies.count(), companies.join(silver("lei_entity"), "lei", "left_anti").count()))
-if has("research_company_universe") and has("sec_frames"):
+if has("research_company_universe_changes") and has("sec_frames"):
     companies = silver("company")
     known = silver("company_financials_annual").where("revenue_usd IS NOT NULL").select("cik").distinct()
     either = companies.join(known, companies.cik == known.cik, "left_anti").join(known, companies.prior_cik == known.cik, "left_anti")
     checks.append(("company", "has_revenue", companies.count(), either.count()))
-if has("research_company_universe") and has("price_daily"):
+if has("research_company_universe_changes") and has("price_daily"):
     companies = silver("company").where("is_active")
     checks.append(("company", "has_prices", companies.count(), companies.join(silver("price_daily"), "ticker", "left_anti").count()))
 if checks:

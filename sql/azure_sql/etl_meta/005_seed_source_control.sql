@@ -9,6 +9,7 @@
   Each API gets its User-Agent header from Key Vault. SEC insists on a contact email, so it has
   its own secret, and only the two SEC sources use it. Every other API gets a generic name with
   no personal data in it.
+  The research tables are registered in 006_cdc_sources.sql.
   Run this in sqldb-etl-meta.
 */
 
@@ -19,12 +20,6 @@ DECLARE @sources TABLE
 );
 
 INSERT INTO @sources VALUES
-('research_company_universe', 'sql_table', 'full', 'daily', 10, 'sqldb-research.research.company_universe', 'research_company_universe', 'none',
-    (SELECT 'research' AS schema_name, 'company_universe' AS table_name FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)),
-
-('research_portfolio_holdings', 'sql_table', 'full', 'daily', 20, 'sqldb-research.research.portfolio_holdings', 'research_portfolio_holdings', 'none',
-    (SELECT 'research' AS schema_name, 'portfolio_holdings' AS table_name FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)),
-
 ('climate_trace_usa', 'http_file', 'incremental', 'monthly', 30, 'https://downloads.climatetrace.org/latest/country_packages/co2e_100yr/USA.zip', 'climate_trace', 'release',
     (SELECT 'https://downloads.climatetrace.org/' AS base_url, 'latest/country_packages/co2e_100yr/USA.zip' AS relative_url, 'USA.zip' AS file_name, 'public-user-agent' AS user_agent_secret FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)),
 
