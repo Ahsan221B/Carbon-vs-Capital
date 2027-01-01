@@ -2,7 +2,7 @@
 
 I am building a batch lakehouse on Azure that links independently measured greenhouse gas emissions to US listed companies, so I can ask whether markets price in carbon. Company climate disclosures are self reported and inconsistent. [Climate TRACE](https://climatetrace.org) publishes satellite and model based emissions for individual facilities, together with who owns them. This project joins that data to SEC financials and daily stock prices, and serves the result to a Power BI dashboard through Snowflake.
 
-**Status:** Phases 0 to 5 are complete. Ten sources arrive in the lake through one metadata driven pipeline, each plant is linked to the listed companies that own it, and a star schema in gold answers the first four research questions with SQL. 35.4% of the emissions in scope belong to a company I can look up on the stock market, or 49.5% without oil and gas production and transport, which have no owner data. Next is Phase 6, Snowflake and Power BI.
+**Status:** Phases 0 to 5 are complete, and Phase 6 is half done. Ten sources arrive in the lake through one metadata driven pipeline, each plant is linked to the listed companies that own it, and a star schema in gold answers the first four research questions with SQL. 35.4% of the emissions in scope belong to a company I can look up on the stock market, or 49.5% without oil and gas production and transport, which have no owner data. Snowflake holds a checked copy of gold with ten reporting views. The dashboard is next.
 
 ## Research questions
 
@@ -45,7 +45,7 @@ flowchart LR
 
     DBX[Azure Databricks<br/>PySpark and Delta]
     KV[Key Vault]
-    SF[Snowflake MARTS]
+    SF[Snowflake<br/>STAGING, MARTS,<br/>reporting views]
     PBI[Power BI dashboard]
 
     CT --> ADF
@@ -76,12 +76,13 @@ flowchart LR
     KV -. secrets .- DBX
     GD --> SF
     MX --> SF --> PBI
+    SF -. adds up to gold .- GD
 
     classDef done fill:#d4edda,stroke:#2e7d32,color:#1b1b1b;
     classDef planned fill:#f2f2f2,stroke:#9e9e9e,stroke-dasharray:5 5,color:#555;
 
-    class RES,CDC,META,LD,BR,SV,HS,MT,AN,DBX,KV,ADF,GD,MX,DL done;
-    class SF,PBI planned;
+    class RES,CDC,META,LD,BR,SV,HS,MT,AN,DBX,KV,ADF,GD,MX,DL,SF done;
+    class PBI planned;
 ```
 
 **What works today**
@@ -98,6 +99,8 @@ flowchart LR
 * **Gold adds up.** Emissions that no listed company owns stay visible as their own member, so every total is the same as in silver. 48 checks compare the two after each run ([ADR 0019](docs/adr/0019-gold-star-schema.md)).
 * **Revenue meets the right plants.** For the largest deals, emissions before the purchase go to the owner of that time. Without this, Constellation would have seven times its real carbon intensity in 2025 ([ADR 0020](docs/adr/0020-owners-in-the-past.md)).
 * **No intensity where it means nothing.** Berkshire, Apple and Procter & Gamble get their emissions and no carbon intensity ([ADR 0021](docs/adr/0021-gold-metrics.md)).
+* **Snowflake adds up to gold.** Each load compares row counts, emissions, revenue and prices. A second load skips every table, and a forced one changes 0 of 773,113 rows ([ADR 0022](docs/adr/0022-serving-from-snowflake.md)).
+* **The report can't touch the data.** It signs in with its own key, reads views and is refused everywhere else.
 * **No passwords anywhere.** Everything talks through managed identities, and the few secrets live in Key Vault.
 
 **What the data says so far** ([all four answers](docs/research-questions.md))
@@ -126,7 +129,7 @@ flowchart LR
 | 3. CDC and SCD2 | Change data capture from Azure SQL, Delta MERGE with deletes, SCD Type 2 history for companies and ownership | Done |
 | 4. Entity resolution | Matching Climate TRACE owners to listed companies, with a labelled evaluation set | Done |
 | 5. Gold | Star schema, carbon metrics and the first answers | Done |
-| 6. Snowflake and Power BI | Marts, roles, reporting views and a four page dashboard | Planned |
+| 6. Snowflake and Power BI | Marts, roles, reporting views and a four page dashboard | Snowflake done, dashboard next |
 | 7. Production polish | CI/CD with GitHub Actions and Databricks Asset Bundles, alerts, documentation | Planned |
 
 ## Data sources
@@ -151,6 +154,7 @@ flowchart LR
 | `docs/data-dictionary.md` | Every silver and gold table, its key and its known gaps |
 | `docs/research-questions.md` | The answers to research questions 1 to 4 |
 | `sql/research_questions/` | The query behind each answer |
+| `sql/snowflake/` | Database, roles, reporting views and what I tried out, numbered in the order they run |
 | `infra/SETUP_LOG.md` | Every Azure resource I created, with settings, reasons and cost |
 | `databricks/seed/` | The deals that moved plants from one owner to another, each with a source |
 | `sql/seed/` | The company universe, and the companies I left out with the reason |
@@ -169,7 +173,7 @@ pytest
 
 ## Key decisions
 
-Each meaningful choice has an architecture decision record in [`docs/adr/`](docs/adr/). The most useful ones to start with are metadata driven ingestion ([0011](docs/adr/0011-metadata-driven-ingestion.md)), the company universe ([0012](docs/adr/0012-company-universe-final-rule.md)), who gets the emissions of a plant ([0009](docs/adr/0009-attribution-rule.md)), how silver handles bad data and reruns ([0015](docs/adr/0015-silver-quality-and-reruns.md)), how changes become history ([0016](docs/adr/0016-change-data-capture.md) and [0017](docs/adr/0017-scd2-history.md)), and what one row means in gold ([0019](docs/adr/0019-gold-star-schema.md)).
+Each meaningful choice has an architecture decision record in [`docs/adr/`](docs/adr/). The most useful ones to start with are metadata driven ingestion ([0011](docs/adr/0011-metadata-driven-ingestion.md)), the company universe ([0012](docs/adr/0012-company-universe-final-rule.md)), who gets the emissions of a plant ([0009](docs/adr/0009-attribution-rule.md)), how silver handles bad data and reruns ([0015](docs/adr/0015-silver-quality-and-reruns.md)), how changes become history ([0016](docs/adr/0016-change-data-capture.md) and [0017](docs/adr/0017-scd2-history.md)), what one row means in gold ([0019](docs/adr/0019-gold-star-schema.md)), and how Snowflake serves the report ([0022](docs/adr/0022-serving-from-snowflake.md)).
 
 ## Known limitations
 

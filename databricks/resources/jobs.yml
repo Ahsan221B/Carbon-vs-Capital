@@ -1,4 +1,4 @@
-# Three small jobs on serverless compute. Data Factory starts them, so none has a schedule.
+# Small jobs on serverless compute. Data Factory starts the first three, and I start the last one by hand.
 resources:
   jobs:
     ingest_prices:
@@ -73,3 +73,27 @@ resources:
             client: "3"
             dependencies:
               - rapidfuzz==4.0.1
+
+    # A job of its own, so that the lake keeps working when the Snowflake trial is over
+    gold_to_snowflake:
+      name: cvc-gold-to-snowflake
+      max_concurrent_runs: 1
+      parameters:
+        - name: account
+          default: ""
+        - name: tables
+          default: ""
+        - name: force
+          default: "false"
+      tasks:
+        - task_key: load
+          notebook_task:
+            notebook_path: ../jobs/snowflake_load.py
+          environment_key: snowflake
+          timeout_seconds: 3600
+      environments:
+        - environment_key: snowflake
+          spec:
+            client: "3"
+            dependencies:
+              - snowflake-connector-python==5.4.0

@@ -685,6 +685,43 @@ Data Factory needed no change. The child pipeline that starts the price job also
 
 ---
 
+## 2027-01-01: Snowflake
+
+| Item | Change |
+|---|---|
+| Snowflake trial | Enterprise on Azure, East US 2, the same region as the lake. $400 of credits until the end of January, no payment card |
+| Database and schemas | `CARBON_CAPITAL` with `STAGING` and `MARTS`, 7 days of Time Travel in `MARTS` (`sql/snowflake/01_foundation.sql`) |
+| Warehouse | `CARBON_WH`, extra small, sleeps after 60 seconds |
+| Limit | Resource monitor `CARBON_MONITOR`, 20 credits in total, stops the warehouses at 100% |
+| Roles and users | `CARBON_LOADER` and `CARBON_REPORTER`, each with a service user that signs in with a key (`sql/snowflake/02_access.sql`) |
+| Views | Ten reporting views (`sql/snowflake/03_views.sql`) |
+| Key Vault | New secrets `snowflake-loader-private-key`, `snowflake-reporter-private-key` and `snowflake-account` |
+| Job `cvc-gold-to-snowflake` | New, started by hand. Loads 13 gold tables and compares them with gold. Runs as my own user |
+| `sqldb-research` | Eighth row in `research.analyst_overrides`, from `sql/azure_sql/research/007_fairless_override.sql` |
+
+**Test**
+
+| Step | Result |
+|---|---|
+| Eighth override, then `pl_refresh` for `research_%` | 16 minutes. All 48 checks passed. 66 rows of emissions moved from Alliant to Vistra, and the total stayed at 5,734.0 Mt |
+| First load | 773,113 rows in 13 tables in under 3 minutes. All 18 checks against gold passed |
+| Second load | All 13 tables skipped |
+| Forced load | Every row compared, 0 changed |
+| Research questions 1 to 4 | The same rows in Databricks and in Snowflake |
+| Loader creates a schema or a role | Refused |
+| Report user reads a view | Works |
+| Report user reads a table or deletes rows | Refused |
+
+**Problems on the way**
+
+* My first warehouse became an adaptive one, without a size and without auto suspend, although I had set both. The documentation calls the standard type the default, but not on this account. The script now names the type.
+* The Spark connector refuses a private key that still has its first and last line.
+* A filter on a date didn't make my practice query read less, because that table is sorted by order number. A filter on the order number read 3 of 116 partitions.
+
+**Cost:** 0.27 credits by the evening, which is less than a dollar of the trial. In Azure about one hour of serverless compute, estimated at under $3.
+
+---
+
 ## Known limitations (development environment)
 
 - LRS only. Bronze contains data that can't be recreated later (CDC history, daily price snapshots); production would use ZRS or GZRS.

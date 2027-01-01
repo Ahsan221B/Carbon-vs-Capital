@@ -1,6 +1,6 @@
 # The research questions, answered with SQL
 
-Each question is one query in [`sql/research_questions/`](../sql/research_questions/). The numbers are from 1 January 2027, with Climate TRACE v5.10.0 and the seven overrides of [ADR 0018](adr/0018-owner-matching.md). Everything here describes data. Nothing is a cause, a forecast or investment advice.
+Each question is one query in [`sql/research_questions/`](../sql/research_questions/). The numbers are from 1 January 2027, with Climate TRACE v5.10.0 and the eight overrides of [ADR 0018](adr/0018-owner-matching.md). Everything here describes data. Nothing is a cause, a forecast or investment advice. All four queries give the same rows in Databricks and in Snowflake.
 
 **Read this first**
 
@@ -14,7 +14,7 @@ Each question is one query in [`sql/research_questions/`](../sql/research_questi
 
 | Place | Company | Emissions (Mt) | Assumed | Tonnes per million USD | Percentile in sector |
 |---|---|---|---|---|---|
-| 1 | Vistra | 88.8 | 21% | 4,967 | 0.94 |
+| 1 | Vistra | 92.3 | 20% | 5,000 | 0.94 |
 | 2 | Duke Energy | 85.2 | 0% | 2,685 | 0.72 |
 | 3 | Southern Co | 76.8 | 0% | 2,598 | 0.69 |
 | 4 | Berkshire Hathaway | 58.6 | 1% | none | none |
@@ -33,7 +33,7 @@ Power companies lead the list. Size and intensity are different things: Constell
 
 | Sector | Companies | Emissions of the same plants, 2021 and 2025 (Mt) | Change | Tonnes per million USD, 2021 and 2025 | Change |
 |---|---|---|---|---|---|
-| Power and utilities | 36 | 798.1 and 764.2 | 4% lower | 2,160 and 1,642 | 24% lower |
+| Power and utilities | 36 | 798.1 and 764.2 | 4% lower | 2,152 and 1,635 | 24% lower |
 | Oil and gas (refiners) | 7 | 92.5 and 93.5 | 1% higher | 238 and 216 | 9% lower |
 | Metals and mining | 11 | 118.6 and 109.6 | 8% lower | 1,111 and 1,186 | 7% higher |
 
@@ -47,10 +47,12 @@ All plants are in the USA, so the part of the question about countries stays ope
 
 | Portfolio | Tonnes per million USD | Weight covered | Core companies only | Largest contributions |
 |---|---|---|---|---|
-| Sample carbon sectors, 87 companies | 1,552 | 97.7% | 2,080 | Hallador 11.0%, NACCO 6.9%, Alliance Resource 6.3% |
-| Sample utilities, 40 companies | 2,176 | 97.5% | 2,291 | Hallador 17.2%, Talen 7.5%, Vistra 5.9% |
+| Sample carbon sectors, 87 companies | 1,543 | 97.7% | 2,066 | Hallador 11.1%, NACCO 7.0%, Alliance Resource 6.3% |
+| Sample utilities, 40 companies | 2,156 | 97.5% | 2,271 | Hallador 17.3%, Talen 7.6%, Vistra 5.9% |
 
 A few small companies shape the result. Hallador has a weight of 2.5% in the utilities and makes up 17% of their intensity, because it has one large coal plant and little revenue. Both portfolios are made up and equally weighted, so this shows the method and says nothing about a real fund.
+
+In Snowflake the larger portfolio is the benchmark of the smaller one. The utilities are 39.8% above it. All 40 utilities are also among the 87 companies, and that makes the difference look smaller than it is. The benchmark is a simulated portfolio of 87 companies across carbon-intensive sectors. It does not represent a real market index or the broader investment market.
 
 ## 4. Do high or rising emissions come with other returns or volatility?
 

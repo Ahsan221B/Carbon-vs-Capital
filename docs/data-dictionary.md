@@ -15,7 +15,7 @@ All tables live in `carbon_capital.silver`. Every table also carries `_batch_id`
 | `company` | A company in the universe | `company_id` | 115 |
 | `company_history` | One version of a company. Three closed versions belong to ZZ TEST, the made up company from my CDC test | `version_key` | 118 |
 | `facility_ownership_history` | One version of an ownership link | `version_key` | 13,853 |
-| `analyst_override` | One decision by an analyst about one owner. It beats every automatic match | `override_id` | 7 |
+| `analyst_override` | One decision by an analyst about one owner. It beats every automatic match | `override_id` | 8 |
 | `portfolio_holding` | One company in one sample portfolio | `portfolio_code`, `company_id`, `as_of_date` | 127 |
 | `sec_ticker` | A ticker registered with SEC | `ticker` | 10,315 |
 | `company_fact` | One reported value for a company, year and concept | `cik`, `fiscal_year`, `tag` | 216,975 |
@@ -125,7 +125,7 @@ The rules are in [ADR 0009](adr/0009-attribution-rule.md) and [ADR 0018](adr/001
 
 ## Gold
 
-All tables live in `carbon_capital.gold`. The grain and the keys are in [ADR 0019](adr/0019-gold-star-schema.md), owners of the past in [ADR 0020](adr/0020-owners-in-the-past.md) and the metrics in [ADR 0021](adr/0021-gold-metrics.md). Row counts are from 1 January 2027, after the first seven overrides.
+All tables live in `carbon_capital.gold`. The grain and the keys are in [ADR 0019](adr/0019-gold-star-schema.md), owners of the past in [ADR 0020](adr/0020-owners-in-the-past.md) and the metrics in [ADR 0021](adr/0021-gold-metrics.md). Row counts are from 1 January 2027, after the first eight overrides.
 
 | Table | One row is | Key | Rows |
 |---|---|---|---|
@@ -134,7 +134,7 @@ All tables live in `carbon_capital.gold`. The grain and the keys are in [ADR 001
 | `dim_country` | One country | `country_key` | 5 |
 | `dim_facility` | One plant, as it is now | `facility_key` | 5,355 |
 | `dim_company` | One version of a company, and two fixed members | `company_key` | 117 |
-| `ownership_deal` | One plant that changed its owner, with the source | `facility_key`, `company_id` | 68 |
+| `ownership_deal` | One plant that changed its owner, with the source | `facility_key`, `company_id` | 69 |
 | `fact_emissions_monthly` | One plant, one owner and one month | `facility_key`, `company_id`, `date_key` | 364,980 |
 | `fact_company_financials_annual` | One company and one fiscal year | `company_id`, `fiscal_year` | 683 |
 | `fact_price_daily` | One company and one trading day | `company_id`, `date_key` | 198,401 |
@@ -209,3 +209,22 @@ JOIN carbon_capital.gold.dim_date AS d ON d.date_key = f.date_key
 WHERE d.year = 2025
 GROUP BY c.is_listed;
 ```
+
+## Snowflake
+
+Snowflake holds a copy of gold in `CARBON_CAPITAL.MARTS`, with the same names, keys and values. `reconciliation` and `change_feed_progress` stay behind, and so does the column `_updated_at`. The report reads only the views below ([ADR 0022](adr/0022-serving-from-snowflake.md)).
+
+| View | One row is | Used for |
+|---|---|---|
+| `V_COMPANY` | A company in its newest version, and the two fixed members | Names, sectors and scope fit on every page |
+| `V_MONTH` | A month with emissions | Charts over time |
+| `V_DATA_STATUS` | One row in total | Release, newest month, newest price and time of the last load |
+| `V_EMISSIONS_MONTHLY` | A month, subsector, country and owner, with both owner roles | Overview |
+| `V_FACILITY_YEAR` | A plant and year, with its place and largest owner. 2026 has six months, see `MONTHS` | Map |
+| `V_COMPANY_LEAGUE` | A company and full year | League table. `INTENSITY_NOTE` is the warning that belongs to the intensity |
+| `V_CARBON_VS_MARKET` | A company and year, with the return and volatility of the year after | Carbon and market |
+| `V_PORTFOLIO_HOLDING` | A holding of a portfolio in one year. `CONTRIBUTION` adds up to the intensity of the portfolio | Portfolio |
+| `V_PORTFOLIO_SECTOR` | A sector of a portfolio in one year | Portfolio |
+| `V_PORTFOLIO_COMPARISON` | A year, with the utilities portfolio next to the synthetic benchmark. `DIFFERENCE` 0.1 means 10% | Portfolio |
+
+`STAGING.LOAD_PROGRESS` holds the version of each gold table that was loaded last.
