@@ -617,6 +617,46 @@ The test rows are gone from the research database and from the current tables. T
 
 ---
 
+## 2027-01-01: Owner matching for Phase 4
+
+**`sqldb-etl-meta`**
+
+| Item | Change |
+|---|---|
+| `etl.source_control` | New source `gleif_children`, once a month, fetched by a Databricks job (`sql/azure_sql/etl_meta/007_gleif_children_source.sql`) |
+
+**Databricks**
+
+| Item | Change |
+|---|---|
+| Job `cvc-ingest-gleif-children` | New. Asks GLEIF for the legal entities that my companies consolidate. It uses the secret `public-user-agent`, which has no personal data. Runs as my own user |
+| Job `cvc-landing-to-silver` | New third task `match_owners`, with `rapidfuzz` 4.0.1 in its environment |
+| Bronze | New table `gleif_children` |
+| Silver | New tables `lei_child`, `owner_company_match`, `facility_company_attribution` and `attribution_coverage`, and the view `owner_match_review` |
+
+Data Factory needed no change. The child pipeline that starts the price job also starts the new one, because the job number is in the control table.
+
+**Test**
+
+| Step | Result |
+|---|---|
+| `pl_refresh` for `gleif_children` | 101 companies asked, 1,681 children landed. The GLEIF job took 3 minutes |
+| First version of the matching | 2,754 owners, 364 accepted, 72 in review. The same rows as on my laptop |
+| Rerun without changes | 0 rows changed in all four tables |
+| Insert an override for the made up owner ZZ TEST Kinder Morgan Inc | It reached silver through CDC, and Duke Energy won over the automatic suggestion Kinder Morgan. No plant changed its company |
+| Delete the override | The row disappeared, 1 row deleted and 0 updated, and the plants stayed as they were. Its change rows stay in bronze as proof |
+
+**Problems on the way**
+
+* Silver turns the placeholder name "unknown" into null, and the matching expected a text. It now reads the name from the path. The first pipeline run failed on this and its second attempt succeeded with the fix.
+* The test override changed the scores of 21 other owners a little, because its name was counted among the common words. Names from overrides no longer count, and a test guards it.
+
+**Build identity:** `sp-carboncap-build` got a new certificate for this phase, valid until 8 January 2027. I destroyed its private key when the work was done.
+
+**Estimated cost:** under $3 for the whole phase. That covers three runs of `pl_refresh`, some single job runs and about one hour of serverless compute. The real bill appears in Cost Management a day or two later. The matching adds about a minute to every refresh, and the GLEIF job three minutes a month.
+
+---
+
 ## Known limitations (development environment)
 
 - LRS only. Bronze contains data that can't be recreated later (CDC history, daily price snapshots); production would use ZRS or GZRS.
