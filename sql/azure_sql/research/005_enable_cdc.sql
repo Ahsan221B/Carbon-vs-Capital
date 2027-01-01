@@ -3,8 +3,8 @@
 
   Azure SQL reads the transaction log every 20 seconds and copies each change into a change
   table in the cdc schema. That only happens while the database is awake. It wakes up when
-  someone connects and stays awake for an hour, so an edit is always captured before the
-  database pauses again.
+  someone connects and stays awake for at least 15 minutes after the last query, so an edit is
+  captured long before the database pauses again.
 
   Changes are normally thrown away after 3 days. My triggers are often stopped for longer, so I
   keep 30 days. The value is in minutes.
