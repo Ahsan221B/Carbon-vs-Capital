@@ -25,6 +25,7 @@ OWNERSHIP = [
     own(1, "E9", "Vanguard -> Southern Co [8%] -> Georgia Power Co [100%] -> Bowen [100%]"),
     own(2, "E2", "City of Holland -> 48th Street [100%]", owner_type="state"),
     own(3, "E3", "Lakeside Holdings LLC -> Lakeside [50%]"),
+    own(4, "E4", "Vistra Asset Holdings LLC -> Ennis [100%]"),
 ]
 TEST_OWNER = {"owner_entity_id": "ZZTEST01", "owner_name": "ZZ TEST Vistra Corp", "decision": "match", "company_id": 1}
 
@@ -37,7 +38,7 @@ def run(overrides=()):
 def test_from_rows_to_shares():
     matches, shares = run()
     assert shares == {(1, 1): 1.0}
-    assert {m["status"] for m in matches.values()} == {"accepted", "rejected"}
+    assert matches["E1"]["status"] == "accepted" and matches["E3"]["status"] == "rejected"
     assert matches["E1"]["facilities"] == 1
 
 
@@ -60,7 +61,8 @@ def test_an_override_for_an_unknown_owner_gets_a_row_and_no_emissions():
     assert (row["company_id"], row["method"], row["facilities"]) == (1, "analyst_override", 0)
     assert row["automatic_company_id"] == 2  # the name alone points somewhere else, and the analyst wins
     assert shares == run()[1]
-    assert "ZZTEST01" not in run()[0]
+    # Nobody else changes, not even the score of an owner with a similar name
+    assert {k: m for k, m in matches.items() if k != "ZZTEST01"} == run()[0]
 
 
 def test_children_arrive_as_one_json_line_per_company(spark):
@@ -93,7 +95,7 @@ def test_a_rerun_writes_nothing_and_an_override_touches_one_row(spark, delta_tab
         metrics = spark.sql(f"DESCRIBE HISTORY {delta_table} LIMIT 1").first()["operationMetrics"]
         return tuple(int(metrics[f"numTargetRows{k}"]) for k in ("Inserted", "Updated", "Deleted"))
 
-    assert write()[0] == 5
+    assert write()[0] == 6
     assert write() == (0, 0, 0)
     assert write([TEST_OWNER]) == (1, 0, 0)
     assert write([{**TEST_OWNER, "decision": "no_match", "company_id": None}]) == (0, 1, 0)

@@ -118,3 +118,9 @@ def test_an_owner_in_the_middle_of_a_chain_finds_its_own_entity():
     keys = {o.owner_name: o.owner_key for o in owners}
     assert keys["Fund"] == "E2" and keys["Sub"].startswith("N") and len(owners) == 3
     assert ("E2", "E1", keys["Sub"]) in [c.owners for c in chains]
+
+
+def test_an_owner_whose_name_became_null_in_silver():
+    row = {**source("unknown -> Plant [40%]", "E5"), "owner_name": None}
+    owners, chains = read_owners([row])
+    assert [o.owner_name for o in owners] == ["unknown"] and chains[0].owners == ("E5",)
