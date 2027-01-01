@@ -2,7 +2,7 @@
 
 I am building a batch lakehouse on Azure that links independently measured greenhouse gas emissions to US listed companies, so I can ask whether markets price in carbon. Company climate disclosures are self reported and inconsistent. [Climate TRACE](https://climatetrace.org) publishes satellite and model based emissions for individual facilities, together with who owns them. This project joins that data to SEC financials and daily stock prices, and serves the result to a Power BI dashboard through Snowflake.
 
-**Status:** Phases 0 to 3 are complete. Nine sources arrive in the lake through one metadata driven pipeline and end up in tested silver tables, and every change to a company or an owner is kept as history. Next is Phase 4, matching facility owners to listed companies.
+**Status:** Phases 0 to 4 are complete. Ten sources arrive in the lake through one metadata driven pipeline, every change is kept as history, and each plant is linked to the listed companies that own it. 35.8% of the emissions in scope belong to a company I can look up on the stock market, or 50.1% without oil and gas production and transport, which have no owner data. Next is Phase 5, the gold star schema.
 
 ## Research questions
 
@@ -37,6 +37,7 @@ flowchart LR
         LD[landing<br/>raw files]
         BR[bronze<br/>raw Delta, every change]
         SV[silver<br/>current tables]
+        MT[silver matching<br/>owner to company,<br/>share of each plant]
         HS[silver history<br/>SCD Type 2]
         GD[gold<br/>star schema]
     end
@@ -60,6 +61,10 @@ flowchart LR
     BR -- merge with deletes --> SV
     BR -- company versions --> HS
     SV -- ownership change feed --> HS
+    SV -- owners, companies,<br/>GLEIF families, overrides --> MT
+    MT -. close calls .-> AN[analyst]
+    AN -. decisions .-> RES
+    MT --> GD
     SV --> GD
     HS --> GD
     DBX -. transforms .- BR
@@ -70,7 +75,7 @@ flowchart LR
     classDef done fill:#d4edda,stroke:#2e7d32,color:#1b1b1b;
     classDef planned fill:#f2f2f2,stroke:#9e9e9e,stroke-dasharray:5 5,color:#555;
 
-    class RES,CDC,META,LD,BR,SV,HS,DBX,KV,ADF done;
+    class RES,CDC,META,LD,BR,SV,HS,MT,AN,DBX,KV,ADF done;
     class GD,SF,PBI planned;
 ```
 
@@ -82,6 +87,9 @@ flowchart LR
 * **Silver is typed, checked and safe to rerun.** Bad rows go to a quarantine table with the reason. Running the job twice changes nothing the second time.
 * **Only changes are read from the database.** Change data capture hands over every insert, update and delete since the last run. If I was away for too long, the pipeline notices and copies the table again ([ADR 0016](docs/adr/0016-change-data-capture.md)).
 * **Nothing is forgotten.** Companies and facility owners have a full history with the dates each version was valid, including the ones that were deleted ([ADR 0017](docs/adr/0017-scd2-history.md)).
+* **Owners become companies.** 2,754 owner names go through identifiers, GLEIF families, ownership chains and name similarity, in that order. Close calls wait for a person, and a decision by an analyst always wins ([ADR 0018](docs/adr/0018-owner-matching.md)).
+* **No ton is counted twice.** The listed company closest to the plant gets its share, and the funds above it get nothing. Shares that the source doesn't know are kept apart from the ones it does ([ADR 0009](docs/adr/0009-attribution-rule.md)).
+* **The matching is measured.** 274 labelled owners give 96.3% precision for accepted matches. The labels are still drafts, so this is provisional ([evaluation](eval/README.md)).
 * **No passwords anywhere.** Everything talks through managed identities, and the few secrets live in Key Vault.
 
 **What I found on the way**
@@ -89,6 +97,8 @@ flowchart LR
 * Two Climate TRACE releases one month apart disagree by 45% on cement and by 46% on oil and gas transport. Any result has to name its release ([ADR 0013](docs/adr/0013-climate-trace-public-package.md)).
 * Facility data covers only about two thirds of US cement emissions, but at least 95% in fourteen of the sixteen subsectors.
 * Adding up the ownership file makes Vanguard and BlackRock look like the biggest emitters in the country, because it lists shareholders next to operators. My universe has 115 companies that really own plants ([ADR 0012](docs/adr/0012-company-universe-final-rule.md)).
+* All four wrong matches in my sample are mistakes in the source and not in the matching. Climate TRACE gives AEP all of a power company that it shares with seven others.
+* Name similarity, the part I expected to matter most, adds two matches. Official lists of subsidiaries do the work.
 * Data Factory starts each JSON file with an invisible mark that would have silently removed a full year of SEC data. A test now guards against it.
 
 ## Roadmap
@@ -99,7 +109,7 @@ flowchart LR
 | 1. Ingestion | Azure SQL research and metadata databases, metadata driven ADF pipeline for files, APIs and the database | Done |
 | 2. Bronze to silver | Auto Loader, cleaning, units, deduplication, data quality checks and quarantine | Done |
 | 3. CDC and SCD2 | Change data capture from Azure SQL, Delta MERGE with deletes, SCD Type 2 history for companies and ownership | Done |
-| 4. Entity resolution | Matching Climate TRACE owners to listed companies, with a labelled evaluation set | Planned |
+| 4. Entity resolution | Matching Climate TRACE owners to listed companies, with a labelled evaluation set | Done, labels to be checked |
 | 5. Gold | Star schema and carbon metrics | Planned |
 | 6. Snowflake and Power BI | Marts, roles, reporting views and a four page dashboard | Planned |
 | 7. Production polish | CI/CD with GitHub Actions and Databricks Asset Bundles, alerts, documentation | Planned |
@@ -110,7 +120,7 @@ flowchart LR
 |---|---|---|
 | Climate TRACE v5.10.0 | Facility emissions by month and facility ownership | Public zip package over HTTP |
 | SEC EDGAR | Revenue and other financials, CIK to ticker map | REST API |
-| GLEIF and OpenFIGI | Legal entity identifiers, parent companies, identifier to ticker mapping | REST API |
+| GLEIF and OpenFIGI | Legal entity identifiers, subsidiaries of each company, identifier to ticker mapping | REST API |
 | yfinance | Daily prices | Python job in Databricks |
 | Azure SQL research database | Company universe, sample portfolio, analyst overrides | Change data capture through ADF |
 
@@ -126,6 +136,7 @@ flowchart LR
 | `docs/data-dictionary.md` | Every silver table, its key and its known gaps |
 | `infra/SETUP_LOG.md` | Every Azure resource I created, with settings, reasons and cost |
 | `sql/seed/` | The company universe, and the companies I left out with the reason |
+| `eval/` | Labelled owners, the predictions for them, and the script that measures precision and recall |
 | `tests/` | Unit tests that run without Azure |
 | `powerbi/` | The Power BI report as a `.pbip` project |
 
@@ -140,7 +151,7 @@ pytest
 
 ## Key decisions
 
-Each meaningful choice has an architecture decision record in [`docs/adr/`](docs/adr/). The most useful ones to start with are metadata driven ingestion ([0011](docs/adr/0011-metadata-driven-ingestion.md)), the company universe ([0012](docs/adr/0012-company-universe-final-rule.md)) how silver handles bad data and reruns ([0015](docs/adr/0015-silver-quality-and-reruns.md)), and how changes become history ([0016](docs/adr/0016-change-data-capture.md) and [0017](docs/adr/0017-scd2-history.md)).
+Each meaningful choice has an architecture decision record in [`docs/adr/`](docs/adr/). The most useful ones to start with are metadata driven ingestion ([0011](docs/adr/0011-metadata-driven-ingestion.md)), the company universe ([0012](docs/adr/0012-company-universe-final-rule.md)), who gets the emissions of a plant ([0009](docs/adr/0009-attribution-rule.md)), how silver handles bad data and reruns ([0015](docs/adr/0015-silver-quality-and-reruns.md)), and how changes become history ([0016](docs/adr/0016-change-data-capture.md) and [0017](docs/adr/0017-scd2-history.md)).
 
 ## Cost
 
