@@ -28,6 +28,7 @@ SOURCES = [
     BronzeSource("sec_company_tickers", "sec_company_tickers", "text"),
     BronzeSource("sec_frames", "sec_frames", "text"),
     BronzeSource("gleif_lei_records", "gleif_lei_records", "text"),
+    BronzeSource("gleif_children", "gleif_children", "text"),
     BronzeSource("openfigi_mapping", "openfigi_mapping", "text"),
     BronzeSource("price_daily", "prices", "parquet"),
     # The first file of each is a full copy, every later file holds only changes (ADR 0016)
