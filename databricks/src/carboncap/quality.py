@@ -37,7 +37,8 @@ def split(checked: DataFrame) -> tuple[DataFrame, DataFrame]:
 def summarise(checked: DataFrame, rules: list[Rule], table_name: str) -> DataFrame:
     """One row per rule with the number of rows checked and failed."""
     counts = [
-        F.sum(F.when(F.array_contains(F.concat("_dq_errors", "_dq_warnings"), rule.name), 1).otherwise(0)).alias(rule.name)
+        # The sum over an empty table is null, but the number of failures is zero
+        F.coalesce(F.sum(F.when(F.array_contains(F.concat("_dq_errors", "_dq_warnings"), rule.name), 1).otherwise(0)), F.lit(0)).alias(rule.name)
         for rule in rules
     ]
     totals = checked.agg(F.count(F.lit(1)).alias("rows_checked"), *counts)
