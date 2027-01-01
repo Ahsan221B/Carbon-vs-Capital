@@ -209,6 +209,51 @@
 									"type": "Expression"
 								}
 							}
+						},
+						{
+							"name": "keep_error",
+							"description": "Outside this condition Data Factory only says that an inner activity failed, so I keep the real message.",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "copy_rows",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"policy": {
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "copy_error",
+								"value": {
+									"value": "@coalesce(activity('copy_rows')?.error?.message,'The copy failed without a message')",
+									"type": "Expression"
+								}
+							}
+						},
+						{
+							"name": "stop_after_failed_copy",
+							"type": "Fail",
+							"dependsOn": [
+								{
+									"activity": "keep_error",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@variables('copy_error')",
+									"type": "Expression"
+								},
+								"errorCode": "COPY_FAILED"
+							}
 						}
 					]
 				}
@@ -317,7 +362,7 @@
 						},
 						"error_message": {
 							"value": {
-								"value": "@coalesce(activity('read_position')?.error?.message,activity('copy_when_needed')?.error?.message,'An earlier step failed, see the pipeline run in ADF Monitor')",
+								"value": "@if(equals(variables('copy_error'),''),coalesce(activity('read_position')?.error?.message,'An earlier step failed, see the pipeline run in ADF Monitor'),variables('copy_error'))",
 								"type": "Expression"
 							},
 							"type": "String"
@@ -343,7 +388,7 @@
 				"userProperties": [],
 				"typeProperties": {
 					"message": {
-						"value": "@coalesce(activity('read_position')?.error?.message,activity('copy_when_needed')?.error?.message,'An earlier step failed, see the pipeline run in ADF Monitor')",
+						"value": "@if(equals(variables('copy_error'),''),coalesce(activity('read_position')?.error?.message,'An earlier step failed, see the pipeline run in ADF Monitor'),variables('copy_error'))",
 						"type": "Expression"
 					},
 					"errorCode": "INGEST_FAILED"
@@ -365,6 +410,10 @@
 			"rows_copied": {
 				"type": "String",
 				"defaultValue": "0"
+			},
+			"copy_error": {
+				"type": "String",
+				"defaultValue": ""
 			}
 		},
 		"folder": {
