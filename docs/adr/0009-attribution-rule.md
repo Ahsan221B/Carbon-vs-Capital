@@ -31,7 +31,7 @@ Three things make this harder than it sounds:
 
 ## What it gives
 
-Emissions from 2021 to 2025, release v5.10.0. The seven overrides of ADR 0018 came later and bring the last column to 5,734.0 Mt, 35.4% and 49.5%:
+Emissions from 2021 to 2025, release v5.10.0. The seven overrides of ADR 0018 came later and bring the last column to 5,734.0 Mt, 35.4% and 49.5%. An eighth doesn't change these totals:
 
 | | Reported shares only | With assumed shares |
 |---|---|---|

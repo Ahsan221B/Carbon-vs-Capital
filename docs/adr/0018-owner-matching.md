@@ -61,7 +61,7 @@ The numbers and the list of errors are in [`eval/README.md`](../../eval/README.m
 
 ## Update: the first overrides (1 January 2027)
 
-Seven decisions are now in `research.analyst_overrides`. Attributed emissions went from 5,802.8 Mt to 5,734.0 Mt, which is 35.4% of the scope.
+Seven decisions are now in `research.analyst_overrides`. Attributed emissions went from 5,802.8 Mt to 5,734.0 Mt, which is 35.4% of the scope. An eighth followed the same day: Edgewater Generation, the owner of the Fairless plant, belongs to Vistra and not to Alliant Energy. That moves emissions between two listed companies, so the total stays the same.
 
 They taught me that two questions hide in one table. Who owns a company is one, and who gets the emissions of a plant is the other. 4C Acquisition belongs to Pinnacle West and no longer has a share of its plant. An override answers the second question, and the label in `eval/` answers the first.
 

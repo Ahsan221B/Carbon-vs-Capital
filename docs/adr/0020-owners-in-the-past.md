@@ -40,7 +40,7 @@ They are the same for almost every row. They differ only for plants in a short l
 | AEP | Oregon Clean Energy Center | Private owners | March 2026 |
 | Par Pacific | Billings refinery and its share of Yellowstone Energy | ExxonMobil | 1 June 2023 |
 | Berkshire Hathaway | Plants of Occidental Chemical | Occidental | 2 January 2026 |
-| Vistra | Four plants of Lotus Infrastructure | Lotus | 22 October 2025 |
+| Vistra | Five plants of Lotus Infrastructure | Lotus | 22 October 2025 |
 
 I found them by going through the largest plants of the companies with the most emissions and asking for each whether the owner was the same in 2021. For AEP I know the month from the announcement and not the exact day.
 
