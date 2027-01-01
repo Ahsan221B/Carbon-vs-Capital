@@ -1,4 +1,8 @@
-# Data dictionary: silver
+# Data dictionary
+
+Silver comes first. [Gold](#gold) is at the end.
+
+## Silver
 
 All tables live in `carbon_capital.silver`. Every table also carries `_batch_id` (the Data Factory run that landed the row), `_source_file`, `_ingested_at`, `_updated_at`, `_row_hash` and `_dq_warnings`. Change Data Feed is on for all of them. Row counts are from 1 January 2027.
 
@@ -11,7 +15,7 @@ All tables live in `carbon_capital.silver`. Every table also carries `_batch_id`
 | `company` | A company in the universe | `company_id` | 115 |
 | `company_history` | One version of a company. Three closed versions belong to ZZ TEST, the made up company from my CDC test | `version_key` | 118 |
 | `facility_ownership_history` | One version of an ownership link | `version_key` | 13,853 |
-| `analyst_override` | One decision by an analyst about one owner. It beats every automatic match | `override_id` | 0 |
+| `analyst_override` | One decision by an analyst about one owner. It beats every automatic match | `override_id` | 7 |
 | `portfolio_holding` | One company in one sample portfolio | `portfolio_code`, `company_id`, `as_of_date` | 127 |
 | `sec_ticker` | A ticker registered with SEC | `ticker` | 10,315 |
 | `company_fact` | One reported value for a company, year and concept | `cik`, `fiscal_year`, `tag` | 216,975 |
@@ -19,9 +23,9 @@ All tables live in `carbon_capital.silver`. Every table also carries `_batch_id`
 | `lei_entity` | A legal entity from GLEIF | `lei` | 101 |
 | `lei_child` | A legal entity that one of my companies consolidates, from GLEIF | `lei`, `parent_lei` | 1,681 |
 | `security_identifier` | A US share from OpenFIGI | `ticker` | 114 |
-| `price_daily` | One share on one trading day | `ticker`, `trade_date` | 198,287 |
+| `price_daily` | One share on one trading day | `ticker`, `trade_date` | 198,401 |
 | `owner_company_match` | One owner and what the matching decided about it, also when nothing fits | `owner_key` | 2,754 |
-| `facility_company_attribution` | The share of one facility that belongs to one listed company | `source_id`, `company_id` | 1,181 |
+| `facility_company_attribution` | The share of one facility that belongs to one listed company | `source_id`, `company_id` | 1,175 |
 | `attribution_coverage` | One subsector and year, with the emissions that belong to listed companies | `subsector`, `year` | 96 |
 | `change_feed_progress` | How far a change feed has been turned into history | `consumer`, `source_table` | 1 |
 | `quarantine` | A row that broke an error rule, as JSON with the reasons | `quarantine_key` | 50 |
@@ -116,5 +120,92 @@ The rules are in [ADR 0009](adr/0009-attribution-rule.md) and [ADR 0018](adr/001
 * Facilities cover only 57% to 69% of US cement emissions in this release, and about half of other chemicals. The other fourteen subsectors match their country total to within 5%.
 * Oil and gas production and transport have no owners at all.
 * 14 of the 115 companies have no LEI, and CHS Inc has no FIGI because only its preferred shares are listed.
-* Ownership has no dates. Emissions of past years are attributed to the owner of today (ADR 0009, rule 7).
+* Ownership has no dates. Silver attributes the emissions of past years to the owner of today (ADR 0009, rule 7). Gold corrects the largest deals (ADR 0020).
 * A quarter of the attributed emissions rests on shares that the source doesn't know and I had to fill in.
+
+## Gold
+
+All tables live in `carbon_capital.gold`. The grain and the keys are in [ADR 0019](adr/0019-gold-star-schema.md), owners of the past in [ADR 0020](adr/0020-owners-in-the-past.md) and the metrics in [ADR 0021](adr/0021-gold-metrics.md). Row counts are from 1 January 2027, after the first seven overrides.
+
+| Table | One row is | Key | Rows |
+|---|---|---|---|
+| `dim_date` | One day from 2019 to 2030 | `date_key` | 4,383 |
+| `dim_sector` | One sector of companies | `sector_key` | 7 |
+| `dim_country` | One country | `country_key` | 5 |
+| `dim_facility` | One plant, as it is now | `facility_key` | 5,355 |
+| `dim_company` | One version of a company, and two fixed members | `company_key` | 117 |
+| `ownership_deal` | One plant that changed its owner, with the source | `facility_key`, `company_id` | 68 |
+| `fact_emissions_monthly` | One plant, one owner and one month | `facility_key`, `company_id`, `date_key` | 364,980 |
+| `fact_company_financials_annual` | One company and one fiscal year | `company_id`, `fiscal_year` | 683 |
+| `fact_price_daily` | One company and one trading day | `company_id`, `date_key` | 198,401 |
+| `fact_portfolio_holdings` | One company in one portfolio on one day | `portfolio_code`, `company_id`, `date_key` | 127 |
+| `metric_company_carbon_annual` | One company and one full year | `company_id`, `year` | 575 |
+| `metric_portfolio_carbon` | One portfolio and one full year | `portfolio_code`, `date_key`, `year` | 10 |
+| `metric_price_performance` | One company and one trading day | `company_id`, `date_key` | 198,401 |
+| `reconciliation` | One check of gold against silver, from the last run | `check_name`, `period` | 48 |
+| `change_feed_progress` | How far each fact has read the change feeds | `consumer`, `source_table` | 7 |
+
+**`dim_company`**
+
+| Column | Meaning |
+|---|---|
+| `company_key` | One version. Facts join on this one |
+| `company_id` | The company through all its versions. 0 is `No listed owner` and -1 is `Owner unknown` |
+| `is_listed` | False for the two fixed members. Use it to leave them out |
+| `valid_from`, `valid_to` | When the version counts. The first version reaches back to 1900 |
+| `recorded_from` | When I really recorded the version |
+| `scope_fit`, `scope_reason` | `core`, `partial` or `outside`, and why. Carbon intensity exists for the first two |
+
+**`fact_emissions_monthly`**
+
+| Column | Meaning |
+|---|---|
+| `company_id`, `company_key` | The owner of today |
+| `owner_then_company_id`, `owner_then_company_key` | The owner in that month, corrected for the deals in `ownership_deal` |
+| `is_before_deal`, `deal_id` | Marks the rows where the two differ |
+| `emissions_reported_tco2e`, `emissions_assumed_tco2e` | The part of a listed company, by kind of share |
+| `emissions_unattributed_tco2e` | The part that no listed company owns |
+| `emissions_tco2e` | The sum of the three. Adding it up over everything gives the total of silver |
+
+**`fact_company_financials_annual`**
+
+| Column | Meaning |
+|---|---|
+| `source_cik`, `is_from_prior_cik` | The SEC number that the year comes from |
+
+**`metric_company_carbon_annual`**
+
+| Column | Meaning |
+|---|---|
+| `emissions_tco2e`, `emissions_change` | Emissions of today's plants, and the change against the year before for the same plants |
+| `emissions_then_tco2e` | Emissions of the plants it owned in that year |
+| `carbon_intensity` | `emissions_then_tco2e` per million dollars of revenue |
+| `carbon_intensity_reported` | The same with reported shares only |
+| `intensity_status` | `ok`, or the reason for an empty value: `outside_scope`, `no_plants` or `no_revenue` |
+| `sector_percentile`, `sector_peers` | Place among the core companies of its sector, from 0 (lowest intensity) to 1, and how many there are |
+
+**`metric_portfolio_carbon`**
+
+| Column | Meaning |
+|---|---|
+| `weighted_carbon_intensity`, `covered_weight_pct` | The weighted average, and the share of the portfolio behind it |
+| `weighted_carbon_intensity_core`, `core_weight_pct` | The same with core companies only |
+
+**`metric_price_performance`**
+
+| Column | Meaning |
+|---|---|
+| `return_30d`, `return_90d`, `return_365d` | Change of the adjusted close over so many calendar days. 0.1 means 10% |
+| `volatility_30d` and so on | Yearly volatility from the daily returns in the window |
+| `price_status_30d` and so on | `ok`, `too_short` or `broken_prices` |
+
+To get the emissions of companies and everybody else for one year:
+
+```sql
+SELECT c.is_listed, ROUND(SUM(f.emissions_tco2e) / 1e6, 1) AS mt
+FROM carbon_capital.gold.fact_emissions_monthly AS f
+JOIN carbon_capital.gold.dim_company AS c ON c.company_key = f.company_key
+JOIN carbon_capital.gold.dim_date AS d ON d.date_key = f.date_key
+WHERE d.year = 2025
+GROUP BY c.is_listed;
+```
