@@ -31,7 +31,7 @@ Three things make this harder than it sounds:
 
 ## What it gives
 
-Emissions from 2021 to 2025, release v5.10.0:
+Emissions from 2021 to 2025, release v5.10.0. The seven overrides of ADR 0018 came later and bring the last column to 5,734.0 Mt, 35.4% and 49.5%:
 
 | | Reported shares only | With assumed shares |
 |---|---|---|
@@ -54,4 +54,4 @@ The 38.9% I reported before counted the whole plant as soon as a company owned a
 
 * Every result has to say whether it includes the assumed shares. A quarter of the attributed emissions rests on them.
 * Constellation shows the effect best. It has 29 Mt with reported shares and 254 Mt with assumed ones, because the source doesn't say how much of Calpine it owns. It bought all of it in January 2026.
-* Rule 7 is the biggest weakness for a study of stock returns. Emissions of 2022 from a plant that changed hands later belong to a different company than the one investors looked at in 2022. I have to handle that before the paper, at least for the largest deals.
+* Rule 7 is the biggest weakness for a study of stock returns. Emissions of 2022 from a plant that changed hands later belong to a different company than the one investors looked at in 2022. [ADR 0020](0020-owners-in-the-past.md) handles the largest deals in gold.

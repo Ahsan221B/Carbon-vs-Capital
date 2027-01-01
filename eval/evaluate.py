@@ -5,12 +5,16 @@
 It reads owner_labels.csv (the truth) and predictions.csv (what the matcher said, copied from
 silver.owner_company_match) and prints three views of the same numbers:
 
-* checked: only labels I checked myself. This is the result that counts.
-* documented: draft labels that rest on a document the matcher did not use. Provisional.
-* all drafts: every draft label, also the ones nobody has looked up yet. Only a rough idea.
+* reviewed: the labels that started without a document and went through a review. The column
+  checked_by says how: two reviews, document or best guess.
+* with a document: labels that rest on a document the matcher did not use.
+* all labels: both groups together. This is the result I quote.
 
-To check a label, fill in checked_label with a ticker or the word none, put my name in checked_by,
-and run the script again.
+The numbers measure the automatic matching. Decisions in research.analyst_overrides are not part of
+them, because an override would correct the very errors I want to count.
+
+To change a label, fill in checked_label with a ticker or the word none, say in checked_by how it
+was checked, and run the script again.
 """
 
 from __future__ import annotations
@@ -30,12 +34,12 @@ def read(name: str) -> list[dict]:
 
 
 def views(labels: list[dict]) -> dict[str, list[dict]]:
-    """Each view is a list of labels with the truth it uses. A label I checked beats the draft."""
+    """Each view is a list of labels with the truth it uses. A reviewed label beats the draft."""
     final = [{**r, "truth": (r["checked_label"] or r["draft_label"]).strip()} for r in labels]
     return {
-        "checked": [r for r in final if r["checked_label"].strip()],
-        "documented": [r for r in final if r["checked_label"].strip() or r["needs_check"] == "no"],
-        "all drafts": final,
+        "reviewed": [r for r in final if r["checked_label"].strip()],
+        "with a document": [r for r in final if r["needs_check"] == "no" or r["checked_by"] == "document"],
+        "all labels": final,
     }
 
 
@@ -79,7 +83,7 @@ def main() -> int:
     for name, rows in views(labels).items():
         print(f"\n== {name}: {len(rows)} labels")
         if not rows:
-            print("No label has been checked yet, so there is no final result.")
+            print("No label is in this group yet.")
             continue
         for part in ("tune", "test", "both"):
             some = [r for r in rows if part in ("both", r["split"])]
@@ -95,20 +99,20 @@ def main() -> int:
         print("  accepted by stage: " + ", ".join(
             f"{m} {sum(predictions[r['owner_key']]['ticker'] == r['truth'] for r in g)} of {len(g)}" for m, g in sorted(groups.items())))
 
-    print("\n== threshold for similar names, tune part of all drafts. Identifiers, exact names and chains stay as they are")
-    names = [r for r in views(labels)["all drafts"] if r["split"] == "tune" and predictions[r["owner_key"]]["method"] == "fuzzy_name"]
+    print("\n== threshold for similar names, tune part of all labels. Identifiers, exact names and chains stay as they are")
+    names = [r for r in views(labels)["all labels"] if r["split"] == "tune" and predictions[r["owner_key"]]["method"] == "fuzzy_name"]
     print("accept from   right   wrong")
     for step in range(95, 55, -5):
         above = [r for r in names if float(predictions[r["owner_key"]]["score"]) >= step / 100]
         right = sum(predictions[r["owner_key"]]["ticker"] == r["truth"] for r in above)
         print(f"{step / 100:11.2f} {right:7} {len(above) - right:7}")
 
-    print("\n== errors, all drafts")
-    for r in views(labels)["all drafts"]:
+    print("\n== errors, all labels")
+    for r in views(labels)["all labels"]:
         p = predictions[r["owner_key"]]
         if accepts(p, None) and p["ticker"] != r["truth"]:
             print(f"wrong   {r['owner_name']}: matched {p['ticker']} by {p['method']}, label {r['truth']}. {r['note']}")
-    for r in views(labels)["all drafts"]:
+    for r in views(labels)["all labels"]:
         p = predictions[r["owner_key"]]
         if r["truth"] != "none" and p["status"] != "accepted":
             print(f"missed  {r['owner_name']}: label {r['truth']}, {p['status']} with {p['method']} {p['score']} for {p['ticker'] or 'nobody'}")

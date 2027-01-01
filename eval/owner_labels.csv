@@ -1,155 +1,155 @@
 owner_key,owner_name,draft_label,needs_check,check_order,source,note,stratum,stratum_size,split,checked_label,checked_by
-N58E54E16D9A245B,AEP Generation Resources,AEP,yes,1,Climate TRACE v5.10.0 ownership of source 25448939,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,,
-N0654BE4BE80A41C,Indiana Michigan Power Co,AEP,yes,1,,"A utility of AEP that reports in the same 10-K. Climate TRACE shows Commercial Development Company above it, which looks wrong",gleif,92,tune,,
-N80E72AAE6545B92,Gibson County Coal LLC,ARLP,yes,1,Climate TRACE v5.10.0 ownership of source 16424,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,,
-NF633B19C98E9D29,Mettiki Coal LLC,ARLP,yes,1,Climate TRACE v5.10.0 ownership of source 43162170,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,,
-NA9B0ED9F98B2B90,River View Coal LLC,ARLP,yes,1,Climate TRACE v5.10.0 ownership of source 16445,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,,
-N50A78EB55C9B85D,Tunnel Ridge LLC,ARLP,yes,1,Climate TRACE v5.10.0 ownership of source 16451,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,,
-N6F34F4EA3D044C3,Bridger Coal Co,BRK-B,yes,1,Climate TRACE v5.10.0 ownership of source 3164778,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,,
-N57C714CD26E5D26,Nevada Power Co,BRK-B,yes,1,Climate TRACE v5.10.0 ownership of source 25449088,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,,
-N23AC079012983B5,Pacific Minerals Inc,BRK-B,yes,1,Climate TRACE v5.10.0 ownership of source 3164778,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,,
-E100002008483,Caterpillar Financial Services Corp,CAT,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,tune,,
-N4FBD296FDF462BA,Constellation Mystic Power LLC,CEG,yes,1,Climate TRACE v5.10.0 ownership of source 25448903,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,test,,
-N66412CB3CEC73CB,Handsome Lake Energy LLC,CEG,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,tune,,
-N607721F40B59604,CMS Generation Filer City Inc,CMS,yes,1,Climate TRACE v5.10.0 ownership of source 25448930,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,,
-N721F94A06B6B74A,CMS Generation Michigan Power LLC,CMS,yes,1,Climate TRACE v5.10.0 ownership of source 25456079,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,,
-NFEDD3DD2707CEC1,Buchanan Minerals LLC,CODQL,yes,1,Climate TRACE v5.10.0 ownership of source 16404,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,,
-N6DBAF1A18DBDFB5,Carlsbad Energy Center LLC,CWEN,yes,1,Climate TRACE v5.10.0 ownership of source 25457036,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,,
-E100000001306,The Dow Chemical Company,DOW,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,test,,
-NF639B223DB01C27,DTE Energy Resources LLC,DTE,yes,1,Climate TRACE v5.10.0 ownership of source 25456142,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,,
-ND72B9E478A3A72F,DTE Energy Services Inc,DTE,yes,1,Climate TRACE v5.10.0 ownership of source 25456142,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,,
-NE9AA4E7CF0B8F6B,Inland Empire Energy Center LLC,GE,yes,1,https://www.power-technology.com/projects/inland/,A GE subsidiary until the plant closed. It may belong to GE Vernova since the split,chain,153,tune,,
-N26C54162C6286DB,Shady Hills Power Co LLC,GE,yes,1,https://www.ge.com/news/press-releases/ge-unit-agrees-acquire-fully-contracted-contemporary-power-plant-serving-growing,GE bought it in 2007. It may belong to GE Vernova since the split,chain,153,test,,
-N81930E1336E818E,Warrior Met Coal Mining LLC,HCC,yes,1,,Brand name. No document opened yet,review_or_fuzzy,74,test,,
-N20CB8586A6755B4,Hallador Power Company LLC,HNRG,yes,1,,Climate TRACE still shows Hoosier Energy above it. As far as I know Hallador bought the Merom plant in 2022,gleif,92,test,,
-E100002008422,Black Hills Wyoming LLC,HZN,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,test,,
-N9842AA7524B1892,Tesoro Refining & Marketing Company LLC,MPC,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,tune,,
-N04EDAFF7882A82B,Coteau Properties Co,NC,yes,1,Climate TRACE v5.10.0 ownership of source 16422,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,,
-NB445E1704ACAFA7,Falkirk Mining Co Inc,NC,yes,1,Climate TRACE v5.10.0 ownership of source 16421,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,,
-N9A5FA35CEAA5514,North American Coal Corp,NC,yes,1,Climate TRACE v5.10.0 ownership of source 16421,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,,
-ND130587A4A8A118,Armstrong Power LLC,NRG,yes,1,https://investors.nrg.com/node/45146,NRG bought 18 gas plants from LS Power in January 2026. The release does not name this plant,chain,153,test,,
-N5FA3F3B9BDD995F,NRG Chalk Point CT LLC,NRG,yes,1,https://en.wikipedia.com/wiki/Chalk_Point_Generating_Station,"Says that NRG owns the gas turbines, without a date",chain,153,tune,,
-NC37F67DB59F0C4B,Solar Partners I LLC,NRG,yes,1,Climate TRACE v5.10.0 ownership of source 49534109,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,,
-N5CDA95AD837C4A2,Nucor Steel Memphis Inc,NUE,yes,1,Climate TRACE v5.10.0 ownership of source 1567125,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,,
-N32C6B471E5CED69,Nucor Steel Tuscaloosa Inc,NUE,yes,1,Climate TRACE v5.10.0 ownership of source 1567131,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,test,,
-N6C631AEF748564E,EnLink Midstream LLC,OKE,yes,1,Climate TRACE v5.10.0 ownership of source 25456513,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,,
-NA810084B71B6BBF,Otter Tail Power Co,OTTR,yes,1,Climate TRACE v5.10.0 ownership of source 25449080,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,,
-NE61B7BC232BA7C7,OXY USA Inc,OXY,yes,1,Climate TRACE v5.10.0 ownership of source 25456370,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,,
-NE62F7043AC203C8,Occidental Permian Ltd,OXY,yes,1,Climate TRACE v5.10.0 ownership of source 25456370,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,,
-E100002008980,Torrance Refining Co LLC,PBF,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,tune,,
-NE6F1D2D7E1910EA,Boise White Paper LLC,PKG,yes,1,Climate TRACE v5.10.0 ownership of source 4408454,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,,
-N0709599452FFE7D,4C Acquisition LLC,PNW,yes,1,Climate TRACE v5.10.0 ownership of source 25448885,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,,
-NB6658B3B7C698E8,Phillips 66 - Los Angeles,PSX,yes,1,Climate TRACE v5.10.0 ownership of source 25456433,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,,
-NF6FD46B8CF1FD30,Sylvamo Corporation - Eastover,SLVM,yes,1,Climate TRACE v5.10.0 ownership of source 25456378,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,test,,
-N282C3EDBD45B754,Public Service Company of New Mexico,TXNM,yes,1,Climate TRACE v5.10.0 ownership of source 720581,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,,
-N2FF7C30181FB370,Lakeside Syracuse LLC,VST,yes,1,,Not in the guarantor list that I opened. No document opened yet,chain,153,test,,
-E100002011192,Westlake Petrochemicals Corp,WLK,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,tune,,
-E100002011725,Alcoa Fuels Inc,AA,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,,
-E100001001258,Columbus Southern Power Co,AEP,yes,2,,"Merged into Ohio Power, an AEP utility. No document opened yet",review_or_fuzzy,74,tune,,
-N295C72E11A26880,Cumberland Coal Resources LP,AMR,yes,2,https://www.sec.gov/Archives/edgar/data/1704715/000170471521000026/a12312020exhibit211.htm,Was a subsidiary at the end of 2020 but is not in the list for 2025,review_or_fuzzy,74,tune,,
-N26ED9C290D5CB8C,Hopkins County Coal LLC,ARLP,yes,2,,Mine of Alliance Coal. No document opened yet,review_or_fuzzy,74,test,,
-N8254E7B5B8E16B7,BHE Geothermal LLC,BRK-B,yes,2,,Part of Berkshire Hathaway Energy. No document opened yet,review_or_fuzzy,74,tune,,
-N5E75BEDA7AC0AC9,Constellation Nuclear LLC,CEG,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,,
-NEBFB5E82A9039DA,Twin State Mining Inc,CLF,yes,2,,Climate TRACE names Cleveland-Cliffs as the only owner. No document opened yet,review_or_fuzzy,74,tune,,
-N37022167D2C302F,THUMS Long Beach Company Inc,CRC,yes,2,,Operator at Long Beach. No document opened yet,review_or_fuzzy,74,test,,
-E100002008488,Chevron Oronite Co LLC,CVX,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,test,,
-E100002015631,Chevron Power Holdings Inc,CVX,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,test,,
-N61F4D30784B601E,EAM Nelson Holding LLC,ETR,yes,2,,Entergy holding company. No document opened yet,review_or_fuzzy,74,tune,,
-N668DD713FF39E94,Mountain Cement Company LLC,EXP,yes,2,,Cement plants of Eagle Materials. No document opened yet,review_or_fuzzy,74,tune,,
-NBF9B8897D3DCEE4,Nevada Cement Company LLC,EXP,yes,2,,Cement plants of Eagle Materials. No document opened yet,review_or_fuzzy,74,test,,
-N995BCE34B8100A8,Monongahela Power Co,FE,yes,2,,Utility of FirstEnergy. No document opened yet,review_or_fuzzy,74,tune,,
-E100000139131,General Electric Aircraft Engines,GE,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,,
-N29CD259BBD50EC2,International Paper Uk Holdings Ltd,IP,yes,2,,"Came with DS Smith, which International Paper bought in 2025. No document opened yet",review_or_fuzzy,74,tune,,
-E100000003430,Kinder Morgan Production Company LP,KMI,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,test,,
-NCBF6A60BF5B36C2,Sheboygan Power LLC,LNT,yes,2,,Climate TRACE names Alliant as the only owner. No document opened yet,review_or_fuzzy,74,test,,
-E100002008808,Mosaic Phosphates Co,MOS,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,test,,
-N312DDC3669207F1,Demery Resources Co LLC,NC,yes,2,,Mining company of North American Coal. No document opened yet,review_or_fuzzy,74,test,,
-E100001011976,NextEra Energy Maine LLC,NEE,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,,
-E100002008853,NextEra Energy Point Beach LLC,NEE,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,,
-NB895F63B5214345,San Joaquin Energy LLC,NRG,yes,2,,Climate TRACE names NRG as the only owner. No document opened yet,review_or_fuzzy,74,tune,,
-N943700EE6AACA3E,Vienna Power LLC,NRG,yes,2,,Climate TRACE names NRG as the only owner. No document opened yet,review_or_fuzzy,74,test,,
-N8422F48839F6CE4,Procter & Gamble Paper Products Co,PG,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,,
-N55C23176EEDE9AE,Desert Star Energy Center,SRE,yes,2,,Plant of San Diego Gas and Electric. No document opened yet,review_or_fuzzy,74,tune,,
-NB9397F7DB39E9F2,WestRock Mill Company LLC,SW,yes,2,,WestRock merged into Smurfit Westrock. No document opened yet,review_or_fuzzy,74,tune,,
-N4898C3B72FA40BD,WestRock Southeast LLC,SW,yes,2,,WestRock merged into Smurfit Westrock. No document opened yet,review_or_fuzzy,74,tune,,
-NC1A783F757A670A,Westrock Kraft Paper LLC,SW,yes,2,,WestRock merged into Smurfit Westrock. No document opened yet,review_or_fuzzy,74,test,,
-N7AF6541EC60C35A,The Premcor Refining Group Inc,VLO,yes,2,,Valero bought Premcor in 2005. No document opened yet,review_or_fuzzy,74,test,,
-N8821150FBB52AD8,FirstEnergy Generation Corp,VST,yes,2,https://investor.vistracorp.com/news-events/news-releases/detail/148/vistra-completes-energy-harbor-acquisition,"Became part of Energy Harbor, which Vistra bought in March 2024. I have no document for the step from one name to the other",review_or_fuzzy,74,test,,
-N411ED01B4E4FC4F,Luminant Holding Company LLC,VST,yes,2,,Not in the guarantor list that I opened. No document opened yet,review_or_fuzzy,74,tune,,
-NCC371D2C1B01BE9,Luminant Mining Company LLC,VST,yes,2,,Not in the guarantor list that I opened. No document opened yet,review_or_fuzzy,74,tune,,
-N3F974F0C8F1F8FD,Manchester Street LLC,VST,yes,2,,Not in the guarantor list that I opened. No document opened yet,review_or_fuzzy,74,test,,
-NDCC0DBCC1966E69,WM Renewable Energy LLC,WM,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,,
-N28C68214A06A9AE,Exxon Mobil Production Co,XOM,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,,
-N49F60205AFB9A84,Central Florida Tourism Oversight District,none,yes,2,https://api.gleif.org/api/v1/lei-records?filter[entity.names]=Central%20Florida%20Tourism%20Oversight%20District,A government district. Disney is its largest landowner but does not own it,review_or_fuzzy,74,tune,,
-N0E6BDA006665AF9,Conemaugh Power LLC,none,yes,2,https://gem.wiki/Conemaugh_Generating_Station,Was an NRG company in 2017. The GenOn share went to bond holders in 2018,review_or_fuzzy,74,test,,
-E100001010293,Eagle Specialty Materials LLC,none,yes,2,,A coal company in Wyoming with no link to the cement company. No document opened yet,review_or_fuzzy,74,test,,
-E100001014689,Enterprise Products Co,none,yes,2,,"As far as I know this is the private company of the founding family, above Enterprise Products Partners",review_or_fuzzy,74,tune,,
-NED1980A71B96AF7,Georgia Renewable Power LLC,none,yes,2,,"Similar name only, as far as I can see. No document opened yet",review_or_fuzzy,74,test,,
-E100001011059,Green Fuels Energy LLC,none,yes,2,,"Similar name only, as far as I can see. No document opened yet",review_or_fuzzy,74,test,,
-E100002008560,NRG Energy Center Phoenix LLC,none,yes,2,https://investor.clearwayenergy.com/node/13451/pdf,Clearway sold its thermal business to KKR in 2022. I assume that this centre was part of it,review_or_fuzzy,74,tune,,
-N2B398FF209E913C,Revloc Reclamation Service Inc,none,yes,2,https://bwxt.com/news/2012/03/22/BW-Awarded-Operations-Contract-For-Pennsylvania-Power-Plant,"Ebensburg Power was a joint venture of B&W and ESI Energy in 2012, so I see no majority",review_or_fuzzy,74,test,,
-E100000139555,Southern Indiana Gas & Elec Co,none,yes,2,,"A utility of CenterPoint Energy, which is not in my universe. No document opened yet",review_or_fuzzy,74,tune,,
-E100000132309,True Energy Fuels LLC,none,yes,2,,"Similar name only, as far as I can see. No document opened yet",review_or_fuzzy,74,test,,
-E100002008957,Union Carbide Corp,DOW,yes,3,,"Subsidiary of Dow since 2001. GLEIF names Prudential Financial as the parent, which looks wrong. No document opened yet",rejected_near,80,test,,
-E100002024424,Entergy Utility Holding Co LLC,ETR,yes,3,,Entergy holding company. No document opened yet,rejected_near,80,tune,,
-N78FB78AE89C0880,Interstate Paper LLC,IP,yes,3,,"Came with DS Smith, which International Paper bought in 2025. No document opened yet",rejected_near,80,test,,
-N7B9C6155495A4F8,Wallingford Energy LLC,NRG,yes,3,https://investors.nrg.com/node/45146,NRG bought 18 gas plants from LS Power in January 2026. The release does not name this plant,no_candidate,978,tune,,
-E100000001131,Access Industries Inc,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,,
-E100000001134,Alliance Energy Group LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,,
-E100000002433,Alterna Springerville LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,,
-E100001010138,American Consolidated Natural Resources Inc,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,,
-E100002008407,American Crystal Sugar Co,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,,
-E100002007016,American Hydro Power Co,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,,
-N59CA4D3BBF2832A,American Municipal Power Inc,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,,
-E100001014140,Ares Partners Holdco LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,,
-E100000001145,Argo Infrastructure Partners LP,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,,
-E100001014314,Bank of Montreal,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,,
-E100002009422,Bluegrass Natural Resources LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,,
-E100002008472,Buckeye Florida LP,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,,
-E100002008474,Burney Forest Products,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,,
-N10CA9F0D3D49A0D,Calpine Mid-Atlantic Generation LLC,none,yes,3,https://www.constellationenergy.com/news/2026/11/constellation-completes-divestiture-of-legacy-calpine-pjm-generation-assets-to-ls-power.html,Edge Moor and its sister plants went to LS Power in November 2026. I assume that this company went with them,rejected_near,80,test,,
-E100002013837,Calumet Specialty Products Partners LP,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,,
-E100002005719,Cemex Operaciones México SA de CV,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,,
-E100002008490,Citrus World Inc,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,,
-E100001001233,City Point Energy Center LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,,
-E100002008523,Cordova Electric Cooperative Inc,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,,
-E100002008524,Cornell University,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-E100002022083,DGA Thailand BV,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,,
-E100002022738,Eagle Horizon Resources LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,,
-E100002008556,Easton Utilities Commission,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,,
-E100001001284,Eldridge City Utilities,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,,
-E100000001476,Enery Holdings LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-E100002016954,Enpower Corp,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-E100002006532,GCC SAB de CV,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,,
-E100002008576,Generate ER NG LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-E100000001226,Global Infrastructure Partners LP,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,,
-E100002022195,Grace Partners of DuPage LP,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-E100002024456,Gulf Energy USA LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,,
-E100002016834,HKW Private Foundation,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-E100001014737,Igneo Infrastructure Partners,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,,
-E100002024453,Indeck-Yerkes Cogeneration Corp,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,,
-E100001016145,Inoue Fudosan YK,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,,
-E100000131722,JAZ Ventures LP,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,,
-E100002000074,KAMO Electric Cooperative Inc,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-E100002004569,Korea Development Bank Co,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,,
-E100002011871,Landmark Mining Company Inc,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,,
-N8AFC8397FFBBAAD,NRG Power Midwest LP,none,yes,3,,Went to GenOn when it left NRG in 2018. No document opened yet,rejected_near,80,test,,
-E100001016124,Nebula II Holdings,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,,
-E100002017101,Northern Farms LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,,
-E100002008863,Northwestern Wisconsin Electric Co,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,,
-E100000000125,Ontario Municipal Employees Retirement Systems,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,,
-E100002024336,Osaka Gas Three Rivers LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-E100001011724,PDV Holding Inc,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-NF3901C2A965C635,Plum Point Energy Associates LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,,
-E100002008923,Public Service Commission of Yazoo City,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,,
-E100001016673,Riverview Power LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,,
-E100001011621,Rosebud Energy Corp,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-E100002017142,Schmidbauer Lumber Inc,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-E100001001064,Schuylkill Energy Resources Inc,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
-E100002009016,Sunshine Gas Producers LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,,
-E100000132256,Susquehanna Coal Co,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,,
-ND8C5D7992EFF027,Valencia Holdings LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,,
-E100002015935,Waterside Power LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,,
+N58E54E16D9A245B,AEP Generation Resources,AEP,yes,1,Climate TRACE v5.10.0 ownership of source 25448939,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,AEP,two reviews
+N0654BE4BE80A41C,Indiana Michigan Power Co,AEP,yes,1,,"A utility of AEP that reports in the same 10-K. Climate TRACE shows Commercial Development Company above it, which looks wrong",gleif,92,tune,AEP,two reviews
+N80E72AAE6545B92,Gibson County Coal LLC,ARLP,yes,1,Climate TRACE v5.10.0 ownership of source 16424,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,ARLP,two reviews
+NF633B19C98E9D29,Mettiki Coal LLC,ARLP,yes,1,Climate TRACE v5.10.0 ownership of source 43162170,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,ARLP,two reviews
+NA9B0ED9F98B2B90,River View Coal LLC,ARLP,yes,1,Climate TRACE v5.10.0 ownership of source 16445,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,ARLP,two reviews
+N50A78EB55C9B85D,Tunnel Ridge LLC,ARLP,yes,1,Climate TRACE v5.10.0 ownership of source 16451,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,ARLP,two reviews
+N6F34F4EA3D044C3,Bridger Coal Co,BRK-B,yes,1,Climate TRACE v5.10.0 ownership of source 3164778,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,BRK-B,two reviews
+N57C714CD26E5D26,Nevada Power Co,BRK-B,yes,1,Climate TRACE v5.10.0 ownership of source 25449088,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,BRK-B,two reviews
+N23AC079012983B5,Pacific Minerals Inc,BRK-B,yes,1,Climate TRACE v5.10.0 ownership of source 3164778,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,BRK-B,two reviews
+E100002008483,Caterpillar Financial Services Corp,CAT,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,tune,CAT,two reviews
+N4FBD296FDF462BA,Constellation Mystic Power LLC,CEG,yes,1,Climate TRACE v5.10.0 ownership of source 25448903,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,test,CEG,two reviews
+N66412CB3CEC73CB,Handsome Lake Energy LLC,CEG,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,tune,CEG,two reviews
+N607721F40B59604,CMS Generation Filer City Inc,CMS,yes,1,Climate TRACE v5.10.0 ownership of source 25448930,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,CMS,two reviews
+N721F94A06B6B74A,CMS Generation Michigan Power LLC,CMS,yes,1,Climate TRACE v5.10.0 ownership of source 25456079,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,CMS,two reviews
+NFEDD3DD2707CEC1,Buchanan Minerals LLC,CODQL,yes,1,Climate TRACE v5.10.0 ownership of source 16404,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,CODQL,two reviews
+N6DBAF1A18DBDFB5,Carlsbad Energy Center LLC,CWEN,yes,1,Climate TRACE v5.10.0 ownership of source 25457036,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,CWEN,two reviews
+E100000001306,The Dow Chemical Company,DOW,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,test,DOW,two reviews
+NF639B223DB01C27,DTE Energy Resources LLC,DTE,yes,1,Climate TRACE v5.10.0 ownership of source 25456142,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,DTE,two reviews
+ND72B9E478A3A72F,DTE Energy Services Inc,DTE,yes,1,Climate TRACE v5.10.0 ownership of source 25456142,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,DTE,two reviews
+NE9AA4E7CF0B8F6B,Inland Empire Energy Center LLC,GE,yes,1,https://www.power-technology.com/projects/inland/,A GE subsidiary until the plant closed. It may belong to GE Vernova since the split,chain,153,tune,GE,two reviews
+N26C54162C6286DB,Shady Hills Power Co LLC,GE,yes,1,https://www.ge.com/news/press-releases/ge-unit-agrees-acquire-fully-contracted-contemporary-power-plant-serving-growing,GE bought it in 2007. It may belong to GE Vernova since the split,chain,153,test,none,document
+N81930E1336E818E,Warrior Met Coal Mining LLC,HCC,yes,1,,Brand name. No document opened yet,review_or_fuzzy,74,test,HCC,two reviews
+N20CB8586A6755B4,Hallador Power Company LLC,HNRG,yes,1,,Climate TRACE still shows Hoosier Energy above it. As far as I know Hallador bought the Merom plant in 2022,gleif,92,test,HNRG,two reviews
+E100002008422,Black Hills Wyoming LLC,HZN,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,test,HZN,document
+N9842AA7524B1892,Tesoro Refining & Marketing Company LLC,MPC,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,tune,MPC,two reviews
+N04EDAFF7882A82B,Coteau Properties Co,NC,yes,1,Climate TRACE v5.10.0 ownership of source 16422,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,NC,two reviews
+NB445E1704ACAFA7,Falkirk Mining Co Inc,NC,yes,1,Climate TRACE v5.10.0 ownership of source 16421,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,NC,two reviews
+N9A5FA35CEAA5514,North American Coal Corp,NC,yes,1,Climate TRACE v5.10.0 ownership of source 16421,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,NC,two reviews
+ND130587A4A8A118,Armstrong Power LLC,NRG,yes,1,https://investors.nrg.com/node/45146,NRG bought 18 gas plants from LS Power in January 2026. The release does not name this plant,chain,153,test,NRG,two reviews
+N5FA3F3B9BDD995F,NRG Chalk Point CT LLC,NRG,yes,1,https://en.wikipedia.com/wiki/Chalk_Point_Generating_Station,"Says that NRG owns the gas turbines, without a date",chain,153,tune,NRG,two reviews
+NC37F67DB59F0C4B,Solar Partners I LLC,NRG,yes,1,Climate TRACE v5.10.0 ownership of source 49534109,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,NRG,two reviews
+N5CDA95AD837C4A2,Nucor Steel Memphis Inc,NUE,yes,1,Climate TRACE v5.10.0 ownership of source 1567125,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,NUE,two reviews
+N32C6B471E5CED69,Nucor Steel Tuscaloosa Inc,NUE,yes,1,Climate TRACE v5.10.0 ownership of source 1567131,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,test,NUE,two reviews
+N6C631AEF748564E,EnLink Midstream LLC,OKE,yes,1,Climate TRACE v5.10.0 ownership of source 25456513,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,OKE,two reviews
+NA810084B71B6BBF,Otter Tail Power Co,OTTR,yes,1,Climate TRACE v5.10.0 ownership of source 25449080,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,OTTR,two reviews
+NE61B7BC232BA7C7,OXY USA Inc,OXY,yes,1,Climate TRACE v5.10.0 ownership of source 25456370,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,OXY,two reviews
+NE62F7043AC203C8,Occidental Permian Ltd,OXY,yes,1,Climate TRACE v5.10.0 ownership of source 25456370,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,OXY,two reviews
+E100002008980,Torrance Refining Co LLC,PBF,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,tune,PBF,two reviews
+NE6F1D2D7E1910EA,Boise White Paper LLC,PKG,yes,1,Climate TRACE v5.10.0 ownership of source 4408454,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,test,PKG,two reviews
+N0709599452FFE7D,4C Acquisition LLC,PNW,yes,1,Climate TRACE v5.10.0 ownership of source 25448885,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,PNW,document
+NB6658B3B7C698E8,Phillips 66 - Los Angeles,PSX,yes,1,Climate TRACE v5.10.0 ownership of source 25456433,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,tune,PSX,two reviews
+NF6FD46B8CF1FD30,Sylvamo Corporation - Eastover,SLVM,yes,1,Climate TRACE v5.10.0 ownership of source 25456378,"The brand name fits, but the path is what the match used. No document opened yet",chain,153,test,SLVM,two reviews
+N282C3EDBD45B754,Public Service Company of New Mexico,TXNM,yes,1,Climate TRACE v5.10.0 ownership of source 720581,"Only the path in Climate TRACE, which the match used. No document opened yet",chain,153,tune,TXNM,two reviews
+N2FF7C30181FB370,Lakeside Syracuse LLC,VST,yes,1,,Not in the guarantor list that I opened. No document opened yet,chain,153,test,VST,two reviews
+E100002011192,Westlake Petrochemicals Corp,WLK,yes,1,,"Brand name or GLEIF only, and the match used GLEIF. No document opened yet",gleif,92,tune,WLK,two reviews
+E100002011725,Alcoa Fuels Inc,AA,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,AA,two reviews
+E100001001258,Columbus Southern Power Co,AEP,yes,2,,"Merged into Ohio Power, an AEP utility. No document opened yet",review_or_fuzzy,74,tune,AEP,two reviews
+N295C72E11A26880,Cumberland Coal Resources LP,AMR,yes,2,https://www.sec.gov/Archives/edgar/data/1704715/000170471521000026/a12312020exhibit211.htm,Was a subsidiary at the end of 2020 but is not in the list for 2025,review_or_fuzzy,74,tune,AMR,two reviews
+N26ED9C290D5CB8C,Hopkins County Coal LLC,ARLP,yes,2,,Mine of Alliance Coal. No document opened yet,review_or_fuzzy,74,test,ARLP,two reviews
+N8254E7B5B8E16B7,BHE Geothermal LLC,BRK-B,yes,2,,Part of Berkshire Hathaway Energy. No document opened yet,review_or_fuzzy,74,tune,BRK-B,two reviews
+N5E75BEDA7AC0AC9,Constellation Nuclear LLC,CEG,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,CEG,two reviews
+NEBFB5E82A9039DA,Twin State Mining Inc,CLF,yes,2,,Climate TRACE names Cleveland-Cliffs as the only owner. No document opened yet,review_or_fuzzy,74,tune,CLF,two reviews
+N37022167D2C302F,THUMS Long Beach Company Inc,CRC,yes,2,,Operator at Long Beach. No document opened yet,review_or_fuzzy,74,test,CRC,two reviews
+E100002008488,Chevron Oronite Co LLC,CVX,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,test,CVX,two reviews
+E100002015631,Chevron Power Holdings Inc,CVX,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,test,CVX,two reviews
+N61F4D30784B601E,EAM Nelson Holding LLC,ETR,yes,2,,Entergy holding company. No document opened yet,review_or_fuzzy,74,tune,ETR,two reviews
+N668DD713FF39E94,Mountain Cement Company LLC,EXP,yes,2,,Cement plants of Eagle Materials. No document opened yet,review_or_fuzzy,74,tune,EXP,two reviews
+NBF9B8897D3DCEE4,Nevada Cement Company LLC,EXP,yes,2,,Cement plants of Eagle Materials. No document opened yet,review_or_fuzzy,74,test,EXP,two reviews
+N995BCE34B8100A8,Monongahela Power Co,FE,yes,2,,Utility of FirstEnergy. No document opened yet,review_or_fuzzy,74,tune,FE,two reviews
+E100000139131,General Electric Aircraft Engines,GE,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,GE,two reviews
+N29CD259BBD50EC2,International Paper Uk Holdings Ltd,IP,yes,2,,"Came with DS Smith, which International Paper bought in 2025. No document opened yet",review_or_fuzzy,74,tune,IP,document
+E100000003430,Kinder Morgan Production Company LP,KMI,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,test,KMI,two reviews
+NCBF6A60BF5B36C2,Sheboygan Power LLC,LNT,yes,2,,Climate TRACE names Alliant as the only owner. No document opened yet,review_or_fuzzy,74,test,LNT,two reviews
+E100002008808,Mosaic Phosphates Co,MOS,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,test,MOS,two reviews
+N312DDC3669207F1,Demery Resources Co LLC,NC,yes,2,,Mining company of North American Coal. No document opened yet,review_or_fuzzy,74,test,NC,two reviews
+E100001011976,NextEra Energy Maine LLC,NEE,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,NEE,two reviews
+E100002008853,NextEra Energy Point Beach LLC,NEE,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,NEE,two reviews
+NB895F63B5214345,San Joaquin Energy LLC,NRG,yes,2,,Climate TRACE names NRG as the only owner. No document opened yet,review_or_fuzzy,74,tune,NRG,two reviews
+N943700EE6AACA3E,Vienna Power LLC,NRG,yes,2,,Climate TRACE names NRG as the only owner. No document opened yet,review_or_fuzzy,74,test,NRG,two reviews
+N8422F48839F6CE4,Procter & Gamble Paper Products Co,PG,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,PG,two reviews
+N55C23176EEDE9AE,Desert Star Energy Center,SRE,yes,2,,Plant of San Diego Gas and Electric. No document opened yet,review_or_fuzzy,74,tune,SRE,two reviews
+NB9397F7DB39E9F2,WestRock Mill Company LLC,SW,yes,2,,WestRock merged into Smurfit Westrock. No document opened yet,review_or_fuzzy,74,tune,SW,two reviews
+N4898C3B72FA40BD,WestRock Southeast LLC,SW,yes,2,,WestRock merged into Smurfit Westrock. No document opened yet,review_or_fuzzy,74,tune,SW,two reviews
+NC1A783F757A670A,Westrock Kraft Paper LLC,SW,yes,2,,WestRock merged into Smurfit Westrock. No document opened yet,review_or_fuzzy,74,test,SW,two reviews
+N7AF6541EC60C35A,The Premcor Refining Group Inc,VLO,yes,2,,Valero bought Premcor in 2005. No document opened yet,review_or_fuzzy,74,test,VLO,two reviews
+N8821150FBB52AD8,FirstEnergy Generation Corp,VST,yes,2,https://investor.vistracorp.com/news-events/news-releases/detail/148/vistra-completes-energy-harbor-acquisition,"Became part of Energy Harbor, which Vistra bought in March 2024. I have no document for the step from one name to the other",review_or_fuzzy,74,test,VST,two reviews
+N411ED01B4E4FC4F,Luminant Holding Company LLC,VST,yes,2,,Not in the guarantor list that I opened. No document opened yet,review_or_fuzzy,74,tune,VST,two reviews
+NCC371D2C1B01BE9,Luminant Mining Company LLC,VST,yes,2,,Not in the guarantor list that I opened. No document opened yet,review_or_fuzzy,74,tune,VST,two reviews
+N3F974F0C8F1F8FD,Manchester Street LLC,VST,yes,2,,Not in the guarantor list that I opened. No document opened yet,review_or_fuzzy,74,test,VST,two reviews
+NDCC0DBCC1966E69,WM Renewable Energy LLC,WM,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,WM,two reviews
+N28C68214A06A9AE,Exxon Mobil Production Co,XOM,yes,2,,Brand name. No document opened yet,review_or_fuzzy,74,tune,XOM,two reviews
+N49F60205AFB9A84,Central Florida Tourism Oversight District,none,yes,2,https://api.gleif.org/api/v1/lei-records?filter[entity.names]=Central%20Florida%20Tourism%20Oversight%20District,A government district. Disney is its largest landowner but does not own it,review_or_fuzzy,74,tune,none,two reviews
+N0E6BDA006665AF9,Conemaugh Power LLC,none,yes,2,https://gem.wiki/Conemaugh_Generating_Station,Was an NRG company in 2017. The GenOn share went to bond holders in 2018,review_or_fuzzy,74,test,none,document
+E100001010293,Eagle Specialty Materials LLC,none,yes,2,,A coal company in Wyoming with no link to the cement company. No document opened yet,review_or_fuzzy,74,test,none,two reviews
+E100001014689,Enterprise Products Co,none,yes,2,,"As far as I know this is the private company of the founding family, above Enterprise Products Partners",review_or_fuzzy,74,tune,none,two reviews
+NED1980A71B96AF7,Georgia Renewable Power LLC,none,yes,2,,"Similar name only, as far as I can see. No document opened yet",review_or_fuzzy,74,test,none,two reviews
+E100001011059,Green Fuels Energy LLC,none,yes,2,,"Similar name only, as far as I can see. No document opened yet",review_or_fuzzy,74,test,none,best guess
+E100002008560,NRG Energy Center Phoenix LLC,none,yes,2,https://investor.clearwayenergy.com/node/13451/pdf,Clearway sold its thermal business to KKR in 2022. I assume that this centre was part of it,review_or_fuzzy,74,tune,none,two reviews
+N2B398FF209E913C,Revloc Reclamation Service Inc,none,yes,2,https://bwxt.com/news/2012/03/22/BW-Awarded-Operations-Contract-For-Pennsylvania-Power-Plant,"Ebensburg Power was a joint venture of B&W and ESI Energy in 2012, so I see no majority",review_or_fuzzy,74,test,BW,best guess
+E100000139555,Southern Indiana Gas & Elec Co,none,yes,2,,"A utility of CenterPoint Energy, which is not in my universe. No document opened yet",review_or_fuzzy,74,tune,none,two reviews
+E100000132309,True Energy Fuels LLC,none,yes,2,,"Similar name only, as far as I can see. No document opened yet",review_or_fuzzy,74,test,none,two reviews
+E100002008957,Union Carbide Corp,DOW,yes,3,,"Subsidiary of Dow since 2001. GLEIF names Prudential Financial as the parent, which looks wrong. No document opened yet",rejected_near,80,test,DOW,two reviews
+E100002024424,Entergy Utility Holding Co LLC,ETR,yes,3,,Entergy holding company. No document opened yet,rejected_near,80,tune,ETR,two reviews
+N78FB78AE89C0880,Interstate Paper LLC,IP,yes,3,,"Came with DS Smith, which International Paper bought in 2025. No document opened yet",rejected_near,80,test,IP,two reviews
+N7B9C6155495A4F8,Wallingford Energy LLC,NRG,yes,3,https://investors.nrg.com/node/45146,NRG bought 18 gas plants from LS Power in January 2026. The release does not name this plant,no_candidate,978,tune,NRG,two reviews
+E100000001131,Access Industries Inc,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,none,two reviews
+E100000001134,Alliance Energy Group LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,none,two reviews
+E100000002433,Alterna Springerville LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,none,two reviews
+E100001010138,American Consolidated Natural Resources Inc,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,none,two reviews
+E100002008407,American Crystal Sugar Co,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,none,two reviews
+E100002007016,American Hydro Power Co,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,none,best guess
+N59CA4D3BBF2832A,American Municipal Power Inc,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,none,two reviews
+E100001014140,Ares Partners Holdco LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,none,two reviews
+E100000001145,Argo Infrastructure Partners LP,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,none,two reviews
+E100001014314,Bank of Montreal,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,none,two reviews
+E100002009422,Bluegrass Natural Resources LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,none,two reviews
+E100002008472,Buckeye Florida LP,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,none,two reviews
+E100002008474,Burney Forest Products,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,none,two reviews
+N10CA9F0D3D49A0D,Calpine Mid-Atlantic Generation LLC,none,yes,3,https://www.constellationenergy.com/news/2026/11/constellation-completes-divestiture-of-legacy-calpine-pjm-generation-assets-to-ls-power.html,Edge Moor and its sister plants went to LS Power in November 2026. I assume that this company went with them,rejected_near,80,test,none,best guess
+E100002013837,Calumet Specialty Products Partners LP,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,none,two reviews
+E100002005719,Cemex Operaciones México SA de CV,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,none,two reviews
+E100002008490,Citrus World Inc,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,none,two reviews
+E100001001233,City Point Energy Center LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,none,best guess
+E100002008523,Cordova Electric Cooperative Inc,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,none,two reviews
+E100002008524,Cornell University,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,two reviews
+E100002022083,DGA Thailand BV,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,none,two reviews
+E100002022738,Eagle Horizon Resources LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,none,two reviews
+E100002008556,Easton Utilities Commission,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,none,two reviews
+E100001001284,Eldridge City Utilities,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,none,two reviews
+E100000001476,Enery Holdings LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,best guess
+E100002016954,Enpower Corp,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,best guess
+E100002006532,GCC SAB de CV,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,none,two reviews
+E100002008576,Generate ER NG LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,two reviews
+E100000001226,Global Infrastructure Partners LP,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,none,two reviews
+E100002022195,Grace Partners of DuPage LP,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,best guess
+E100002024456,Gulf Energy USA LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,none,two reviews
+E100002016834,HKW Private Foundation,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,two reviews
+E100001014737,Igneo Infrastructure Partners,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,none,two reviews
+E100002024453,Indeck-Yerkes Cogeneration Corp,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,tune,none,best guess
+E100001016145,Inoue Fudosan YK,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,none,best guess
+E100000131722,JAZ Ventures LP,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,none,two reviews
+E100002000074,KAMO Electric Cooperative Inc,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,two reviews
+E100002004569,Korea Development Bank Co,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,none,two reviews
+E100002011871,Landmark Mining Company Inc,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,none,two reviews
+N8AFC8397FFBBAAD,NRG Power Midwest LP,none,yes,3,,Went to GenOn when it left NRG in 2018. No document opened yet,rejected_near,80,test,none,document
+E100001016124,Nebula II Holdings,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,none,best guess
+E100002017101,Northern Farms LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,none,two reviews
+E100002008863,Northwestern Wisconsin Electric Co,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,none,best guess
+E100000000125,Ontario Municipal Employees Retirement Systems,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,none,two reviews
+E100002024336,Osaka Gas Three Rivers LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,two reviews
+E100001011724,PDV Holding Inc,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,two reviews
+NF3901C2A965C635,Plum Point Energy Associates LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_far,906,test,none,best guess
+E100002008923,Public Service Commission of Yazoo City,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,none,two reviews
+E100001016673,Riverview Power LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,none,two reviews
+E100001011621,Rosebud Energy Corp,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,best guess
+E100002017142,Schmidbauer Lumber Inc,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,two reviews
+E100001001064,Schuylkill Energy Resources Inc,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,two reviews
+E100002009016,Sunshine Gas Producers LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,test,none,two reviews
+E100000132256,Susquehanna Coal Co,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,test,none,two reviews
+ND8C5D7992EFF027,Valencia Holdings LLC,none,yes,3,,No listed company that I know of. No document opened yet,rejected_near,80,tune,none,two reviews
+E100002015935,Waterside Power LLC,none,yes,3,,No listed company that I know of. No document opened yet,no_candidate,978,tune,none,two reviews
 E100000131246,Alpha Metallurgical Resources Inc,AMR,no,,https://api.gleif.org/api/v1/lei-records/254900VEBGZO2PY8R678,The owner is the listed company itself. Name compared with the GLEIF record,identifier,117,test,,
 N8A3716E17354A7E,Black Castle Mining Co LLC,AMR,no,,https://www.boardroomalpha.com/sec/amr-10-k-2026-02-27-0001704715-26-000010/a12312025exhibit211.htm,In the subsidiary list of the 10-K for 2025,review_or_fuzzy,74,tune,,
 N1CF97E1341A032C,Elk Run Coal Co LLC,AMR,no,,https://www.boardroomalpha.com/sec/amr-10-k-2026-02-27-0001704715-26-000010/a12312025exhibit211.htm,In the subsidiary list of the 10-K for 2025,review_or_fuzzy,74,tune,,

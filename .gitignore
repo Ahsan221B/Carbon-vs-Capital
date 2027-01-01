@@ -73,6 +73,7 @@ data/*
 !tests/**/fixtures/**
 !sql/seed/**/*.csv
 !eval/**/*.csv
+!databricks/seed/**/*.csv
 
 # ---------- Databricks ----------
 .databricks/

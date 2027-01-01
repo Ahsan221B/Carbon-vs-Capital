@@ -14,12 +14,10 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from .attribution import Attribution, attribute
+from .config import WITHOUT_OWNERS
 from .matching import Company, KnownName, Matcher, Owner, match_all
 from .ownership import majority_parents, read_owners, sole_unknown_parents
 from .quality import Rule
-
-# These subsectors are regions and not plants, so Climate TRACE has no owners for them (ADR 0005)
-WITHOUT_OWNERS = ["oil-and-gas-production", "oil-and-gas-transport"]
 
 MATCH_SCHEMA = """
     owner_key string, owner_name string, company_id int, method string, score double, tier string, status string,

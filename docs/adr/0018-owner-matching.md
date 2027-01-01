@@ -1,6 +1,6 @@
 # ADR 0018: Match owners in stages and let a person decide the close calls
 
-* **Status:** Accepted, thresholds provisional until I have checked the labels
+* **Status:** Accepted. The labels were reviewed after Phase 4, and the thresholds stay as they were
 * **Date:** 2027-01-01
 
 ## Context
@@ -39,8 +39,9 @@ Climate TRACE names 2,754 owners of plants in scope. I have to find the ones tha
 
 The numbers and the list of errors are in [`eval/README.md`](../../eval/README.md). The short version:
 
-* On the draft labels, 103 of 107 accepted matches are right, which is 96.3%. The 95% interval runs from 90.8% to 98.5%, so this is a good sign and not yet proof.
-* All four errors come from the ownership chain. In each case the source itself is wrong or out of date, and the matcher copied it.
+* 102 of 107 accepted matches are right, which is 95.3%. The 95% interval runs from 89.5% to 98.0%. The target is met as a single number and not proven, because the sample is small.
+* This measures the automatic matching before any override.
+* All five errors come from the ownership chain. In each case the source itself is wrong or out of date, and the matcher copied it.
 * Similar names add only two accepted matches. Identifiers and the family lists do the real work.
 
 ## Alternatives considered
@@ -57,3 +58,11 @@ The numbers and the list of errors are in [`eval/README.md`](../../eval/README.m
 * 14 of my companies have no LEI in the table and so no family list. They depend on the ownership chain.
 * The universe stays at 115 companies. An owner that belongs to a listed company outside of it is rejected here.
 * The word weights depend on all names in the source, so a new release can move a score a little. The version number only tells me when the code changed.
+
+## Update: the first overrides (1 January 2027)
+
+Seven decisions are now in `research.analyst_overrides`. Attributed emissions went from 5,802.8 Mt to 5,734.0 Mt, which is 35.4% of the scope.
+
+They taught me that two questions hide in one table. Who owns a company is one, and who gets the emissions of a plant is the other. 4C Acquisition belongs to Pinnacle West and no longer has a share of its plant. An override answers the second question, and the label in `eval/` answers the first.
+
+An override is also all or nothing. AEP holds about 43.47% of Ohio Valley Electric, and none of it counts now. A share in the override table would solve that, and I will add one if more cases turn up.
