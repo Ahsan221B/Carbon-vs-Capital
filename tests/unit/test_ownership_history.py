@@ -92,6 +92,9 @@ def test_whole_path_on_a_real_change_feed(spark, delta_table):
         expected = [("E1", 60.0, False), ("E1", 50.0, True), ("E2", 40.0, False), ("E3", 50.0, True)]
         assert package(*second) == expected
         assert package(*second) == expected
+        # Closed versions exist only in the history, so losing the progress must not cost me any
+        spark.sql(f"DELETE FROM {progress}")
+        assert package(*second) == expected
     finally:
         for name in (history, progress):
             spark.sql(f"DROP TABLE IF EXISTS {name}")
