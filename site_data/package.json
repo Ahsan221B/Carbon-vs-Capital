@@ -2,9 +2,12 @@
   "name": "carbon-vs-capital-site-data",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node build.mjs" },
+  "scripts": {
+    "build": "node build.mjs && node build_places.mjs"
+  },
   "dependencies": {
     "d3-geo": "3.1.1",
+    "d3-hierarchy": "3.1.2",
     "topojson-client": "3.1.0",
     "topojson-simplify": "3.0.3",
     "us-atlas": "3.0.1"
