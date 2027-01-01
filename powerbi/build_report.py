@@ -13,7 +13,11 @@ import json
 import sys
 import zipfile
 
-DS, MID, OUT = (sys.argv[1], int(sys.argv[2]), sys.argv[3]) if len(sys.argv) == 4 else ("model-id", 0, None)
+DS, MID, OUT = "model-id", 0, None
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    DS, MID, OUT = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 INK, BG, CARD, HOT, LIGHT, GREY, MID_, LINE = (
     "#161616",
     "#F7F5EE",
