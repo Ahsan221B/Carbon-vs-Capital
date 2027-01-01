@@ -1,8 +1,12 @@
 # Carbon vs. Capital
 
+**[Explore the results at carbon.iahsanmustafa.com](https://carbon.iahsanmustafa.com)**
+
+[![Map of US plants, coloured by owner](site/og.png)](https://carbon.iahsanmustafa.com)
+
 I am building a batch lakehouse on Azure that links independently measured greenhouse gas emissions to US listed companies, so I can ask whether markets price in carbon. Company climate disclosures are self reported and inconsistent. [Climate TRACE](https://climatetrace.org) publishes satellite and model based emissions for individual facilities, together with who owns them. This project joins that data to SEC financials and daily stock prices, and serves the result to a Power BI dashboard through Snowflake.
 
-**Status:** Phases 0 to 5 are complete, and Phase 6 is half done. Ten sources arrive in the lake through one metadata driven pipeline, each plant is linked to the listed companies that own it, and a star schema in gold answers the first four research questions with SQL. 35.4% of the emissions in scope belong to a company I can look up on the stock market, or 49.5% without oil and gas production and transport, which have no owner data. Snowflake holds a checked copy of gold with ten reporting views. The dashboard is next.
+**Status:** Phases 0 to 5 are complete, and Phase 6 is half done. Ten sources arrive in the lake through one metadata driven pipeline, each plant is linked to the listed companies that own it, and a star schema in gold answers the first four research questions with SQL. 35.4% of the emissions in scope belong to a company I can look up on the stock market, or 49.5% without oil and gas production and transport, which have no owner data. Snowflake holds a checked copy of gold with ten reporting views, and an interactive website shows the results. The Power BI report is next.
 
 ## Research questions
 
@@ -47,6 +51,7 @@ flowchart LR
     KV[Key Vault]
     SF[Snowflake<br/>STAGING, MARTS,<br/>reporting views]
     PBI[Power BI dashboard]
+    WEB[website<br/>on GitHub Pages]
 
     CT --> ADF
     SEC --> ADF
@@ -76,12 +81,13 @@ flowchart LR
     KV -. secrets .- DBX
     GD --> SF
     MX --> SF --> PBI
+    SF -- one checked file --> WEB
     SF -. adds up to gold .- GD
 
     classDef done fill:#d4edda,stroke:#2e7d32,color:#1b1b1b;
     classDef planned fill:#f2f2f2,stroke:#9e9e9e,stroke-dasharray:5 5,color:#555;
 
-    class RES,CDC,META,LD,BR,SV,HS,MT,AN,DBX,KV,ADF,GD,MX,DL,SF done;
+    class RES,CDC,META,LD,BR,SV,HS,MT,AN,DBX,KV,ADF,GD,MX,DL,SF,WEB done;
     class PBI planned;
 ```
 
@@ -101,6 +107,7 @@ flowchart LR
 * **No intensity where it means nothing.** Berkshire, Apple and Procter & Gamble get their emissions and no carbon intensity ([ADR 0021](docs/adr/0021-gold-metrics.md)).
 * **Snowflake adds up to gold.** Each load compares row counts, emissions, revenue and prices. A second load skips every table, and a forced one changes 0 of 773,113 rows ([ADR 0022](docs/adr/0022-serving-from-snowflake.md)).
 * **The report can't touch the data.** It signs in with its own key, reads views and is refused everywhere else.
+* **Anyone can look at it.** The website is static and costs nothing to run. A test recalculates its portfolios before each publication ([ADR 0023](docs/adr/0023-public-website.md)).
 * **No passwords anywhere.** Everything talks through managed identities, and the few secrets live in Key Vault.
 
 **What the data says so far** ([all four answers](docs/research-questions.md))
@@ -129,7 +136,7 @@ flowchart LR
 | 3. CDC and SCD2 | Change data capture from Azure SQL, Delta MERGE with deletes, SCD Type 2 history for companies and ownership | Done |
 | 4. Entity resolution | Matching Climate TRACE owners to listed companies, with a labelled evaluation set | Done |
 | 5. Gold | Star schema, carbon metrics and the first answers | Done |
-| 6. Snowflake and Power BI | Marts, roles, reporting views and a four page dashboard | Snowflake done, dashboard next |
+| 6. Snowflake and Power BI | Marts, roles, reporting views, a website and a dashboard | Snowflake and website done, dashboard next |
 | 7. Production polish | CI/CD with GitHub Actions and Databricks Asset Bundles, alerts, documentation | Planned |
 
 ## Data sources
@@ -159,6 +166,8 @@ flowchart LR
 | `databricks/seed/` | The deals that moved plants from one owner to another, each with a source |
 | `sql/seed/` | The company universe, and the companies I left out with the reason |
 | `eval/` | Labelled owners, the predictions for them, and the script that measures precision and recall |
+| `site/` | The website, without any framework |
+| `site_data/` | The query and the script that build the data file of the website |
 | `tests/` | Unit tests that run without Azure |
 | `powerbi/` | The Power BI report as a `.pbip` project |
 
