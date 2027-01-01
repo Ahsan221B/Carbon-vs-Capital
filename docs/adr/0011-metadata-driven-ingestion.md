@@ -24,7 +24,7 @@ There are eight sources of four different kinds: SQL tables, files over HTTP, RE
 | Climate TRACE, SEC ticker list | The Last Modified date of the file. The pipeline asks for one byte, reads the header, and skips the download when nothing changed |
 | SEC financials, GLEIF, OpenFIGI | Date of the last full copy. These are small, so a full copy is cheaper than working out what changed |
 | Prices | Last trading day loaded, with ten days of overlap |
-| Research tables | None yet. Full copies until change data capture arrives in Phase 3 |
+| Research tables | The log sequence number of the last change, since Phase 3 ([ADR 0016](0016-change-data-capture.md)) |
 
 ## Alternatives considered
 
