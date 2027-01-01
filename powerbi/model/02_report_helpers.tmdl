@@ -1,0 +1,51 @@
+createOrReplace
+
+	ref table V_EMISSIONS_MONTHLY
+
+		/// Readable group of the subsector
+		column SOURCE_GROUP = SWITCH(V_EMISSIONS_MONTHLY[SUBSECTOR], "electricity-generation", "Power", "oil-and-gas-production", "Oil and gas", "oil-and-gas-transport", "Oil and gas", "oil-and-gas-refining", "Oil and gas", "coal-mining", "Coal mining", "chemicals", "Chemicals", "other-chemicals", "Chemicals", "petrochemical-steam-cracking", "Chemicals", "iron-and-steel", "Metals", "other-metals", "Metals", "aluminum", "Metals", "copper-mining", "Metals", "iron-mining", "Metals", "cement", "Cement, lime, glass", "lime", "Cement, lime, glass", "glass", "Cement, lime, glass", "Other")
+			summarizeBy: none
+
+	ref table V_FACILITY_YEAR
+
+		/// Readable group of the subsector
+		column SOURCE_GROUP = SWITCH(V_FACILITY_YEAR[SUBSECTOR], "electricity-generation", "Power", "oil-and-gas-production", "Oil and gas", "oil-and-gas-transport", "Oil and gas", "oil-and-gas-refining", "Oil and gas", "coal-mining", "Coal mining", "chemicals", "Chemicals", "other-chemicals", "Chemicals", "petrochemical-steam-cracking", "Chemicals", "iron-and-steel", "Metals", "other-metals", "Metals", "aluminum", "Metals", "copper-mining", "Metals", "iron-mining", "Metals", "cement", "Cement, lime, glass", "lime", "Cement, lime, glass", "glass", "Cement, lime, glass", "Other")
+			summarizeBy: none
+
+		/// Who the largest owner is
+		column OWNER_KIND = IF(V_FACILITY_YEAR[LARGEST_OWNER] IN {"No listed owner", "Owner unknown"}, "Not listed, or unknown", "Listed company")
+			summarizeBy: none
+
+		/// Name that is unique for every plant
+		column PLANT = V_FACILITY_YEAR[FACILITY_NAME] & " (" & V_FACILITY_YEAR[FACILITY_KEY] & ")"
+			summarizeBy: none
+
+	ref table 'Key figures'
+
+		/// No listed owner, or the owner is unknown
+		measure 'Emissions not listed Mt' = DIVIDE(SUM(V_EMISSIONS_MONTHLY[EMISSIONS_UNATTRIBUTED_TCO2E]), 1000000)
+			formatString: #,0.0
+
+		/// The warning for one company and year
+		measure 'Company note' = IF(HASONEVALUE(V_COMPANY[COMPANY_ID]) && HASONEVALUE('Year'[Year]), MAX(V_COMPANY_LEAGUE[INTENSITY_NOTE]))
+
+		/// Share return in the year after the emissions
+		measure 'Next year return' = CALCULATE(AVERAGE(V_CARBON_VS_MARKET[NEXT_YEAR_RETURN]), V_CARBON_VS_MARKET[PRICE_STATUS] = "ok")
+			formatString: +0%;-0%;0%
+
+		/// Volatility in the year after the emissions
+		measure 'Next year volatility' = CALCULATE(AVERAGE(V_CARBON_VS_MARKET[NEXT_YEAR_VOLATILITY]), V_CARBON_VS_MARKET[PRICE_STATUS] = "ok")
+			formatString: 0%
+
+		/// Weight of a sector in its portfolio
+		measure 'Share of money' = IF(HASONEVALUE('Year'[Year]), SUM(V_PORTFOLIO_SECTOR[WEIGHT]))
+			formatString: 0%
+
+		/// What a sector adds to the carbon intensity of its portfolio
+		measure 'Share of carbon' = IF(HASONEVALUE('Year'[Year]), DIVIDE(SUM(V_PORTFOLIO_SECTOR[CONTRIBUTION]), CALCULATE(SUM(V_PORTFOLIO_SECTOR[CONTRIBUTION]), ALL(V_PORTFOLIO_SECTOR[SECTOR_NAME]))))
+			formatString: 0%
+
+		/// What a company adds to the carbon intensity of its portfolio
+		measure 'Holding share of carbon' = IF(HASONEVALUE('Year'[Year]), SUM(V_PORTFOLIO_HOLDING[CONTRIBUTION_SHARE]))
+			formatString: 0.0%
+
